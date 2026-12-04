@@ -12,4 +12,7 @@ Deployed with Cloudflare Pages at https://w3sites.silkconcept.net.
 The page is a single self-contained `template.html` plus 30 photographic
 frames stored as base64 text in `assets-b64/` (kept as text so the site can
 be pushed through text-only tooling). The Pages build runs `node build.mjs`,
-which inlines the frames back into the template and writes `dist/index.html`.
+which decodes the frames to binary files under `dist/assets/` and copies
+the template to `dist/index.html` — the page references the images as
+separate files. Images are NOT inlined as data URIs: the inlined page is
+55.4 MiB and Cloudflare Pages rejects any file over 25 MiB.
