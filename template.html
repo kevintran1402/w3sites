@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>FOREST — Web3 Templates · Cinematic Site Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@300;400;500;600;700&family=Cormorant:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#070d08; --bg2:#0b140d;
+  --ink:#f2f0e6; --ink-dim:rgba(242,240,230,.72); --ink-faint:rgba(242,240,230,.48);
+  --accent:#e8b34b; --accent2:#9dc08b;
+  --glass:rgba(10,18,12,.55); --glass-line:rgba(242,240,230,.16);
+  --grade:saturate(.94) contrast(1.06) sepia(.22) hue-rotate(-6deg) brightness(.99);
+  --serif:"Marcellus",serif; --body:"Outfit",system-ui,sans-serif; --italic:"Cormorant",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden;overflow-x:clip}
+img{display:block;max-width:none}
+button,[role="button"],select,input,textarea{font-family:var(--body)}
+button{min-height:44px;cursor:pointer}
+::selection{background:var(--accent);color:#141a10}
+
+/* ---------- fixed chrome ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:linear-gradient(180deg,rgba(5,9,6,.72),rgba(5,9,6,0));pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand .mark{width:34px;height:34px;border:1px solid var(--glass-line);border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(10px);font-family:var(--serif);font-size:17px;color:var(--accent)}
+.brand b{font-family:var(--serif);font-weight:400;letter-spacing:.34em;font-size:15px}
+.brand small{display:block;letter-spacing:.18em;font-size:9px;color:var(--ink-faint);font-weight:500}
+.topnav{display:flex;gap:4px;align-items:center}
+.topnav a{color:var(--ink-dim);text-decoration:none;font-size:12.5px;letter-spacing:.14em;font-weight:500;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}
+.topnav a:hover{color:var(--ink)}
+.viewtoggle{display:flex;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);overflow:hidden}
+.viewtoggle button{border:0;background:transparent;color:var(--ink-dim);padding:8px 16px;font-size:12px;letter-spacing:.12em;font-weight:600;min-height:44px}
+.viewtoggle button.on{background:var(--accent);color:#171c10}
+.storytoggle{display:inline-flex;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);overflow:hidden;margin:0 0 18px}
+.storytoggle button{border:0;background:transparent;color:var(--ink-dim);padding:8px 16px;font-size:11.5px;letter-spacing:.12em;font-weight:600;min-height:44px;white-space:nowrap}
+.storytoggle button.on{background:var(--accent);color:#171c10}
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:10px}
+.rail button{width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:transparent;display:grid;place-items:center;padding:0;min-height:44px}
+.rail button i{width:7px;height:7px;border-radius:50%;background:rgba(242,240,230,.4);display:block;transition:.35s}
+.rail button.on i{background:var(--accent);transform:scale(1.5);box-shadow:0 0 14px var(--accent)}
+.progressline{position:fixed;left:0;top:0;height:3px;background:var(--accent);z-index:70;width:0%}
+
+/* ---------- cinematic wipe ---------- */
+#wipe{position:fixed;inset:0;z-index:90;background:#04070a;pointer-events:none;opacity:0;transition:opacity .45s ease;display:grid;place-items:center}
+#wipe.show{opacity:1;pointer-events:auto}
+#wipe .wlabel{font-family:var(--serif);letter-spacing:.4em;font-size:clamp(15px,2.6vw,24px);color:var(--ink);text-align:center;padding:0 20px}
+#wipe .wlabel small{display:block;font-family:var(--body);letter-spacing:.22em;font-size:10px;color:var(--accent);margin-top:10px}
+
+/* ---------- scenes (full-screen, seamless) ---------- */
+.scene{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.scene .bgwrap{position:absolute;inset:-12% 0;z-index:0;will-change:transform}
+.scene .bgwrap img{width:100%;height:100%;object-fit:cover;filter:var(--grade)}
+.scene .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,9,6,.38) 0%,rgba(5,9,6,0) 26%,rgba(5,9,6,0) 46%,rgba(5,9,6,.66) 82%,var(--bg) 100%)}
+.scene .content{position:relative;z-index:3;padding:110px 6vw 64px;max-width:1440px;width:100%;margin:0 auto}
+.kicker{font-size:11px;letter-spacing:.34em;font-weight:600;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0;line-height:1.02}
+h1{font-size:clamp(52px,11vw,138px);letter-spacing:.06em}
+h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
+.lede{font-family:var(--italic);font-style:italic;font-size:clamp(19px,2.4vw,27px);color:var(--ink-dim);max-width:620px;margin:16px 0 0;line-height:1.35}
+.reveal{opacity:1}
+.reveal.in{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+.reveal.d1{animation-delay:.1s}.reveal.d2{animation-delay:.2s}.reveal.d3{animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}
+
+/* hero extras */
+.promptchip{margin-top:26px;max-width:640px;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(12px);border-radius:14px;padding:14px 18px;font-size:13.5px;line-height:1.55;color:var(--ink-dim)}
+.promptchip b{color:var(--accent);letter-spacing:.2em;font-size:10px;display:block;margin-bottom:6px;font-weight:700}
+.herometa{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{border:1px solid var(--glass-line);background:rgba(7,13,8,.45);backdrop-filter:blur(8px);border-radius:999px;padding:9px 16px;font-size:12px;letter-spacing:.1em;color:var(--ink-dim);display:inline-flex;align-items:center;min-height:40px}
+.pill b{color:var(--ink);font-weight:600}
+.scrollcue{margin-top:30px;display:inline-flex;align-items:center;gap:12px;color:var(--ink-faint);font-size:11px;letter-spacing:.3em;text-decoration:none;min-height:44px}
+.scrollcue .line{width:54px;height:1px;background:var(--ink-faint);position:relative;overflow:hidden}
+.scrollcue .line::after{content:"";position:absolute;inset:0;background:var(--accent);transform:translateX(-100%);animation:cue 2.2s infinite}
+@keyframes cue{60%,100%{transform:translateX(100%)}}
+
+/* ---------- hotspots ---------- */
+.hotspot{position:absolute;z-index:4;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;min-height:52px}
+.hotspot .dot{width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(7,13,8,.55),0 0 18px rgba(232,179,75,.8);position:relative;transition:.3s}
+.hotspot .dot::after{content:"";position:absolute;inset:-11px;border-radius:50%;border:1px solid rgba(232,179,75,.65);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{transform:scale(.55);opacity:1}80%,100%{transform:scale(1.25);opacity:0}}
+.hotspot .tag{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(10px);color:var(--ink);font-size:11.5px;letter-spacing:.12em;padding:8px 12px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none}
+.hotspot:hover .tag,.hotspot:focus-visible .tag,.hotspot.lit .tag{opacity:1}
+.hotspot.lit .dot{transform:scale(1.45);background:#fff}
+.hotspot.flip .tag{left:auto;right:30px}
+
+/* hotspot detail card */
+.spotcard{position:absolute;z-index:5;left:6vw;bottom:120px;width:min(340px,86vw);background:var(--glass);border:1px solid var(--glass-line);border-radius:18px;backdrop-filter:blur(16px);padding:20px;opacity:0;transform:translateY(16px);pointer-events:none;transition:.45s cubic-bezier(.2,.7,.2,1)}
+.spotcard.show{opacity:1;transform:none;pointer-events:auto}
+.spotcard h3{font-family:var(--serif);font-weight:400;font-size:21px;margin:0 0 6px}
+.spotcard p{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--ink-dim)}
+.spotcard .row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--glass-line);background:rgba(242,240,230,.08);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:12.5px;letter-spacing:.1em;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{background:rgba(242,240,230,.16)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#171c10}
+.btn.solid:hover{background:#f2c56a}
+
+/* ---------- template cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.tcard{border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(16px);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.tcard:hover{transform:translateY(-6px);border-color:rgba(232,179,75,.55)}
+.tcard .thumb{position:relative;height:86px;border-radius:12px;overflow:hidden;margin:-6px -6px 6px}
+.tcard .thumb img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform .8s}
+.tcard:hover .thumb img{transform:scale(1.16)}
+.tcard h3{font-family:var(--serif);font-weight:400;font-size:23px;margin:0}
+.tcard .stack{font-size:11px;letter-spacing:.16em;color:var(--accent2);font-weight:600}
+.tcard p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-dim);flex:1}
+.tcard .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.price{font-size:19px;font-weight:600}
+.price small{display:block;font-size:11px;color:var(--ink-faint);font-weight:400;letter-spacing:.08em}
+
+/* ---------- map / floor plan ---------- */
+.mapgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:stretch;margin-top:30px}
+.mapbox{border:1px solid var(--glass-line);background:rgba(7,13,8,.62);backdrop-filter:blur(16px);border-radius:22px;padding:18px}
+.mapbox svg{width:100%;height:auto;display:block}
+.mapnode{cursor:pointer}
+.mapnode circle.core{fill:#0d1710;stroke:var(--accent);stroke-width:1.6;transition:.3s}
+.mapnode text{fill:var(--ink);font-family:var(--body);font-size:12.5px;letter-spacing:.06em}
+.mapnode .sub{fill:var(--ink-faint);font-size:10px}
+.mapnode:hover circle.core,.mapnode.lit circle.core{fill:var(--accent)}
+.mapnode.lit text{fill:var(--accent)}
+.maplist{display:flex;flex-direction:column;gap:10px}
+.maplist button{text-align:left;border:1px solid var(--glass-line);background:rgba(7,13,8,.55);backdrop-filter:blur(12px);color:var(--ink);border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.maplist button small{display:block;color:var(--ink-faint);font-size:12px;margin-top:3px;letter-spacing:.02em}
+.maplist button .go{color:var(--accent);font-size:12px;letter-spacing:.14em;font-weight:700;white-space:nowrap}
+.maplist button.lit{border-color:var(--accent)}
+
+/* ---------- camera depth layers + tear-apart slices ---------- */
+.fg-layer{position:absolute;left:-4%;right:-4%;bottom:-6%;height:36%;z-index:2;pointer-events:none;background-size:cover;background-position:center bottom;filter:blur(7px) brightness(.5) saturate(1.2);-webkit-mask-image:linear-gradient(180deg,transparent,#000 78%);mask-image:linear-gradient(180deg,transparent,#000 78%);opacity:.85;will-change:transform}
+.slices{position:absolute;inset:-12% 0;z-index:0;will-change:transform}
+.slice{position:absolute;top:0;height:100%;overflow:hidden;will-change:transform}
+.slice img{height:100%;object-fit:cover;max-width:none;filter:var(--grade)}
+.camlabel{position:absolute;z-index:4;top:92px;left:6vw;font-size:10.5px;letter-spacing:.3em;color:rgba(242,240,230,.66);font-weight:600;text-transform:uppercase}
+.camlabel b{color:var(--accent);font-weight:700}
+
+/* ---------- film strip / shot list ---------- */
+.filmstrip{margin-top:26px;border:1px solid var(--glass-line);background:rgba(7,13,8,.62);backdrop-filter:blur(16px);border-radius:22px;padding:18px}
+.filmstrip .fs-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline;margin-bottom:14px}
+.filmstrip .fs-head b{font-family:var(--serif);font-weight:400;font-size:19px;letter-spacing:.04em}
+.filmstrip .fs-head span{font-size:11.5px;letter-spacing:.14em;color:var(--accent2);font-weight:600}
+.fs-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--glass-line);background:#000}
+.shot img{width:100%;height:74px;object-fit:cover;filter:var(--grade)}
+.shot .meta{padding:9px 11px}
+.shot .meta b{display:block;font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+.shot .meta span{display:block;font-size:11.5px;color:var(--ink-dim);margin-top:3px;line-height:1.4}
+@media (max-width:900px){.fs-row{grid-template-columns:repeat(2,1fr)}.fs-row .shot:last-child{grid-column:span 2}.camlabel{left:20px;top:84px}}
+
+/* ---------- panorama ---------- */
+#panorama{position:relative;height:340vh;height:340svh;--pano-blend:min(24vw,280px)}
+#panorama .sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#04070a}
+#panorama .strip{position:absolute;top:0;left:0;height:100%;display:flex;width:max-content;will-change:transform}
+#panorama .strip img{height:100%;width:auto;flex:none;object-fit:cover;filter:var(--grade)}
+/* each photo cross-fades into the previous one over the blend zone — no hard splitter at the joins */
+#panorama .strip img+img{margin-left:calc(-1*var(--pano-blend));-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--pano-blend));mask-image:linear-gradient(90deg,transparent 0,#000 var(--pano-blend))}
+/* the frame melts into the page background at both ends, like every other scene's shade */
+#panorama .pshade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0%,rgba(7,13,8,0) 16%,rgba(7,13,8,0) 68%,rgba(7,13,8,.52) 88%,var(--bg) 100%)}
+.pano-ui{position:absolute;z-index:5;left:6vw;bottom:56px;max-width:520px}
+.pano-ui .bar{height:3px;background:rgba(242,240,230,.22);border-radius:99px;margin-top:18px;overflow:hidden}
+.pano-ui .bar i{display:block;height:100%;width:0%;background:var(--accent)}
+.pano-tag{position:absolute;z-index:5;top:96px;right:6vw;text-align:right}
+
+/* ---------- engine ---------- */
+.enginegrid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px;align-items:start}
+.panel{border:1px solid var(--glass-line);background:rgba(7,13,8,.66);backdrop-filter:blur(18px);border-radius:22px;padding:24px}
+.panel h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 6px}
+.panel .hint{font-size:13px;color:var(--ink-dim);line-height:1.55;margin:0 0 16px}
+.panel label{display:block;font-size:11px;letter-spacing:.22em;font-weight:700;color:var(--accent);margin:16px 0 8px}
+.panel textarea,.panel select,.panel input[type="text"]{width:100%;background:rgba(242,240,230,.06);border:1px solid var(--glass-line);border-radius:12px;color:var(--ink);padding:13px 14px;font-size:14.5px;line-height:1.5;min-height:48px}
+.panel textarea{min-height:104px;resize:vertical}
+.panel select option{color:#111}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--glass-line);background:transparent;color:var(--ink-dim);border-radius:999px;padding:9px 15px;font-size:12.5px;min-height:44px}
+.chips button:hover{color:var(--ink);border-color:var(--accent)}
+.genrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#blueprint{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.6;color:#cfe3c2;background:rgba(0,0,0,.4);border:1px solid var(--glass-line);border-radius:12px;padding:16px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+.gen-sections{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.gsec{display:flex;gap:14px;align-items:center;border:1px solid var(--glass-line);border-radius:14px;padding:10px;background:rgba(242,240,230,.04)}
+.gsec img{width:86px;height:58px;object-fit:cover;border-radius:9px;flex:none}
+.gsec b{font-family:var(--serif);font-weight:400;font-size:16.5px;display:block}
+.gsec small{color:var(--ink-faint);font-size:12px;line-height:1.4;display:block}
+.statusline{font-size:12.5px;color:var(--accent2);min-height:18px;margin-top:12px;letter-spacing:.04em}
+
+
+/* applied-site scene label on cards + apply checklist */
+.tcard .thumb .cat{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(7,13,8,.78);border:1px solid var(--glass-line);backdrop-filter:blur(8px);color:var(--ink);font-size:10px;letter-spacing:.14em;font-weight:700;padding:5px 9px;border-radius:999px}
+.applycheck{margin-top:16px;border:1px solid var(--glass-line);border-radius:14px;padding:14px;background:rgba(242,240,230,.04)}
+.applycheck b{display:block;font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:10px}
+.applycheck .chips button.on{border-color:var(--accent);color:var(--ink)}
+
+/* ---------- preview overlay ---------- */
+#preview{position:fixed;inset:0;z-index:80;background:#04070a;opacity:0;pointer-events:none;display:none;transition:opacity .5s}
+#preview.show{display:block}
+#preview.in{opacity:1;pointer-events:auto}
+#preview .pbg{position:absolute;inset:0;overflow:hidden}
+#preview .pbg img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 6s ease;filter:var(--grade)}
+#preview.in .pbg img{transform:scale(1)}
+#preview .pshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,7,6,.35),rgba(4,7,6,.78))}
+#preview .pcontent{position:absolute;z-index:2;left:6vw;right:6vw;bottom:64px;max-width:680px}
+#preview .pclose{position:absolute;z-index:3;top:20px;right:20px;width:52px;height:52px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);font-size:19px;min-height:52px}
+
+/* finale */
+.finale{align-items:center;text-align:center;justify-content:center}
+.finale .content{padding-top:64px}
+.finale .lede{margin-left:auto;margin-right:auto}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.foot{position:relative;z-index:3;text-align:center;padding:0 20px 34px;color:var(--ink-faint);font-size:12px;letter-spacing:.14em}
+
+@media (max-width:900px){
+  .topbar{padding:10px 12px;gap:8px}
+  .brand b{letter-spacing:.18em;font-size:13px}
+  .brand .mark{width:30px;height:30px;font-size:15px}
+  .viewtoggle button{padding:8px 10px;font-size:10.5px;letter-spacing:.06em;white-space:nowrap}
+  .storytoggle button{padding:8px 11px;font-size:10.5px;letter-spacing:.07em}
+  .topnav{display:none}
+  #entrance{min-height:158svh}
+  #entrance .hotspot.h1{top:118px!important}
+  #entrance .hotspot.h2{top:196px!important}
+  #entrance .hotspot.h3{top:274px!important}
+  .scene .hotspot.h1{top:86px!important}
+  .scene .hotspot.h2{top:168px!important}
+  .topnav a.keep{display:inline-flex}
+  .cards{grid-template-columns:1fr}
+  .tcard{padding:18px}
+  .tcard .thumb{height:64px}
+  .mapgrid,.enginegrid{grid-template-columns:1fr}
+  .rail{display:none}
+  .spotcard{bottom:auto;top:96px;left:16px}
+  .brand small{display:none}
+  .content{padding:96px 20px 54px}
+  #preview .pcontent{left:20px;right:20px;bottom:40px}
+  .pano-tag{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal.in{animation:none}
+  .hotspot .dot::after,.scrollcue .line::after{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="progressline" id="progressline"></div>
+
+<header class="topbar">
+  <a class="brand" href="#entrance" data-fly="entrance"><span class="mark">F</span><span><b>FOREST</b><small>WEB3 TEMPLATES · EST. 2026</small></span></a>
+  <nav class="topnav">
+    <a href="#defi" data-fly="defi">DEFI GROVE</a>
+    <a href="#nft" data-fly="nft">NFT CANOPY</a>
+    <a href="#dao" data-fly="dao">UNDERSTORY</a>
+    <a href="#map" data-fly="map" class="keep">SITE MAP</a>
+    <a href="#engine" data-fly="engine" class="keep">ENGINE</a>
+  </nav>
+  <div class="viewtoggle" role="group" aria-label="View mode">
+    <button id="vtFlow" class="on" type="button">FLOW ↓</button>
+    <button id="vtPano" type="button">PANORAMA →</button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Scenes"></nav>
+
+<div id="wipe" aria-hidden="true"><div class="wlabel"><span id="wipeTitle">THE FOREST</span><small id="wipeSub">CINEMATIC SITE ENGINE</small></div></div>
+
+<main id="flow">
+
+<!-- ============ 01 · ENTRANCE ============ -->
+<section class="scene" id="entrance" data-scene="entrance" data-title="The Entrance Pavilion" data-camera="dolly">
+  <div class="bgwrap" data-parallax><img src="assets/img-01.webp" alt="Photorealistic glass pavilion glowing at dawn in a misty moss forest, sun rays through the trees" /></div>
+  <div class="shade"></div>
+  <span class="camlabel">Shot 01 · <b>Dolly push-in</b> · one dawn shoot, five shots</span>
+  <button class="hotspot flip h1" style="left:72%;top:47%" data-grove="entrance" data-spot="Pavilion Core" data-desc="The hero template every Forest site starts from — full-glass entrance, wallet connect in the dome, first paint in under a second."><span class="dot"></span><span class="tag">Pavilion Core</span></button>
+  <button class="hotspot flip h2" style="left:88%;top:22%" data-grove="defi" data-spot="Path to DeFi Grove" data-desc="Follow the wet-stone path east and the trees open onto the DeFi Grove — dashboards, swaps and vaults under one glass roof."><span class="dot"></span><span class="tag">To DeFi Grove →</span></button>
+  <button class="hotspot h3" style="left:61%;top:60%" data-grove="nft" data-spot="Canopy Steps" data-desc="Stone steps climb from the fern floor to the NFT Canopy walkway, where collections hang like framed light in the branches."><span class="dot"></span><span class="tag">Canopy Steps</span></button>
+  <div class="spotcard" data-spotcard></div>
+  <div class="content">
+    <div class="storytoggle reveal" role="group" aria-label="Built-in stories">
+      <button type="button" data-story-btn="forest" class="on">STORY 01 · FOREST</button>
+      <button type="button" data-story-btn="retreat">STORY 02 · THE RETREAT</button>
+    </div>
+    <p class="kicker reveal">Web3 Templates Forest · Live demo Nº 01</p>
+    <h1 class="reveal d1" data-bind="siteName">THE FOREST</h1>
+    <p class="lede reveal d2" data-bind="siteTagline">A marketplace that grows like a forest — every Web3 template is a pavilion in the trees, and the whole site is one unbroken walk through it.</p>
+    <div class="promptchip reveal d3"><b>BUILT FROM ONE IDEA PROMPT</b><span data-bind="promptEcho">“using cinematic site engine to build a web3 templates forest to sell web3 template with beautiful site and incredible parallax, smooth scrolling, cinematic image transition and many creative ideas of building new modern website in 2026 (like wellknown claude + higgles series on internet nowadays)”</span></div>
+    <div class="herometa reveal d3">
+      <span class="pill"><b>9</b>&nbsp;templates in the groves</span>
+      <span class="pill"><b>4</b>&nbsp;groves · 1 site map</span>
+      <span class="pill">Next.js · wagmi · Tailwind</span>
+      <span class="pill"><b>5 shots</b>&nbsp;· one location · one LUT on every frame</span>
+    </div>
+    <a class="scrollcue reveal d3" href="#defi" data-fly="defi"><span class="line"></span><span class="cuetxt">SCROLL — THE FOREST CONTINUES</span></a>
+  </div>
+</section>
+
+<!-- ============ 02 · DEFI GROVE ============ -->
+<section class="scene" id="defi" data-scene="defi" data-title="DeFi Grove" data-camera="orbit" data-split="1">
+  <div class="bgwrap" data-parallax><img src="assets/img-02.webp" alt="Photorealistic futuristic glasshouse interior in a foggy pine forest with glowing holographic trading charts" /></div>
+  <div class="shade"></div>
+  <span class="camlabel">Shot 02 · <b>Orbit</b> · camera circles the desk</span>
+  <button class="hotspot h1" style="left:60%;top:40%" data-grove="defi" data-spot="Hologram Desk" data-desc="Canopy DEX renders live pool depth as floating glass charts — the template ships with the chart engine, not a screenshot of one."><span class="dot"></span><span class="tag">Hologram Desk</span></button>
+  <button class="hotspot flip h2" style="left:86%;top:24%" data-grove="nft" data-spot="Canopy Bridge" data-desc="A glass bridge leaves the grove at canopy height and lands directly in the NFT gallery walkway. No page reload — one continuous walk."><span class="dot"></span><span class="tag">Canopy Bridge →</span></button>
+  <div class="spotcard" data-spotcard></div>
+  <div class="content">
+    <p class="kicker reveal">Grove 01 · Trading &amp; Yield</p>
+    <h2 class="reveal d1">DeFi Grove</h2>
+    <p class="lede reveal d2">Dashboards grown in glass. Swap, lend and vault interfaces with the forest still visible through every chart.</p>
+    <div class="cards reveal d3">
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-02.webp" alt="Canopy DEX template preview — glass trading hall in the forest" /></div>
+        <span class="stack">DEX · ANALYTICS</span><h3>Canopy DEX</h3>
+        <p>Full trading terminal with live depth charts, pool explorer and a canopy-light theme system. Audit-ready contracts included.</p>
+        <div class="foot"><span class="price">$149<small>≈ 0.082 ETH</small></span><button class="btn solid" type="button" data-preview="Canopy DEX" data-img="assets/img-02.webp" data-price="$149 · ≈ 0.082 ETH" data-desc="Full trading terminal with live depth charts, pool explorer and a canopy-light theme system. Next.js 15, wagmi v2, RainbowKit, Tailwind.">Preview</button></div>
+      </article>
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-01.webp" alt="MossSwap template preview — glass pavilion swap interface at dawn" /></div>
+        <span class="stack">SWAP · AMM</span><h3>MossSwap</h3>
+        <p>A gentle one-screen swap experience for first-time users — big targets, plain language, gas shown in dollars, not gwei.</p>
+        <div class="foot"><span class="price">$119<small>≈ 0.065 ETH</small></span><button class="btn solid" type="button" data-preview="MossSwap" data-img="assets/img-01.webp" data-price="$119 · ≈ 0.065 ETH" data-desc="A gentle one-screen swap experience for first-time users. Next.js 15, wagmi v2, Uniswap SDK, Tailwind.">Preview</button></div>
+      </article>
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-03.webp" alt="Fern Vault template preview — aerial view of glowing vault pavilions in the forest" /></div>
+        <span class="stack">VAULTS · YIELD</span><h3>Fern Vault</h3>
+        <p>Yield vault dashboard with strategy timelines, risk rings and one-click harvest — every vault drawn as a pavilion on the map.</p>
+        <div class="foot"><span class="price">$189<small>≈ 0.104 ETH</small></span><button class="btn solid" type="button" data-preview="Fern Vault" data-img="assets/img-03.webp" data-price="$189 · ≈ 0.104 ETH" data-desc="Yield vault dashboard with strategy timelines and risk rings. Next.js 15, viem, Yearn-style vault adapters, Tailwind.">Preview</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 · NFT CANOPY ============ -->
+<section class="scene" id="nft" data-scene="nft" data-title="NFT Canopy" data-camera="pan" data-split="1">
+  <div class="bgwrap" data-parallax><img src="assets/img-04.webp" alt="Photorealistic futuristic gallery walkway suspended in a forest canopy at golden hour with glowing framed artworks" /></div>
+  <div class="shade"></div>
+  <span class="camlabel">Shot 03 · <b>Lateral pan</b> · tracking the walkway</span>
+  <button class="hotspot h1" style="left:64%;top:30%" data-grove="nft" data-spot="The Hanging Gallery" data-desc="Collections hang as back-lit frames along the walkway. Gallery Canopy lazy-loads artwork as you stroll — infinite, weightless, no grid walls."><span class="dot"></span><span class="tag">Hanging Gallery</span></button>
+  <button class="hotspot flip h2" style="left:84%;top:34%" data-grove="dao" data-spot="Descent to the Understory" data-desc="Past the last frame the walkway spirals down through the mist to the forest floor — DAO tooling lives in the understory."><span class="dot"></span><span class="tag">Down to Understory →</span></button>
+  <div class="spotcard" data-spotcard></div>
+  <div class="content">
+    <p class="kicker reveal">Grove 02 · Collections &amp; Mints</p>
+    <h2 class="reveal d1">NFT Canopy</h2>
+    <p class="lede reveal d2">Galleries at canopy height. Artwork catches the same golden hour as the leaves around it.</p>
+    <div class="cards reveal d3">
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-04.webp" alt="Gallery Canopy template preview — walkway gallery in the treetops" /></div>
+        <span class="stack">GALLERY · MARKETPLACE</span><h3>Gallery Canopy</h3>
+        <p>A walk-through marketplace: collections as rooms, drops as clearings. Floor-price rails and trait filters built in.</p>
+        <div class="foot"><span class="price">$129<small>≈ 0.071 ETH</small></span><button class="btn solid" type="button" data-preview="Gallery Canopy" data-img="assets/img-04.webp" data-price="$129 · ≈ 0.071 ETH" data-desc="A walk-through marketplace with collection rooms and drop clearings. Next.js 15, Reservoir SDK, wagmi v2, Tailwind.">Preview</button></div>
+      </article>
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-05.jpg" alt="Firefly Mint template preview — sunbeams through real forest trees" /></div>
+        <span class="stack">MINT · DROPS</span><h3>Firefly Mint</h3>
+        <p>Mint pages that glow at dusk: phased allowlists, live supply fireflies, and a reveal moment worth screenshotting.</p>
+        <div class="foot"><span class="price">$99<small>≈ 0.054 ETH</small></span><button class="btn solid" type="button" data-preview="Firefly Mint" data-img="assets/img-05.jpg" data-price="$99 · ≈ 0.054 ETH" data-desc="Phased mint pages with allowlists and live supply visuals. Next.js 15, thirdweb SDK, wagmi v2, Tailwind.">Preview</button></div>
+      </article>
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-02.webp" alt="Rootbound Market template preview — glass market hall with holographic listings" /></div>
+        <span class="stack">MARKET · ESCROW</span><h3>Rootbound Market</h3>
+        <p>Peer-to-peer market with on-chain escrow roots — every listing anchored, every dispute traceable to the block it grew from.</p>
+        <div class="foot"><span class="price">$159<small>≈ 0.087 ETH</small></span><button class="btn solid" type="button" data-preview="Rootbound Market" data-img="assets/img-02.webp" data-price="$159 · ≈ 0.087 ETH" data-desc="P2P market with on-chain escrow and dispute trails. Next.js 15, wagmi v2, Safe multisig hooks, Tailwind.">Preview</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 · UNDERSTORY ============ -->
+<section class="scene" id="dao" data-scene="dao" data-title="The Understory" data-camera="arc" data-split="1">
+  <div class="bgwrap" data-parallax><img src="assets/img-05.jpg" alt="Photograph of sunlight streaming through a real misty forest onto ferns and a winding path" /></div>
+  <div class="shade"></div>
+  <span class="camlabel">Shot 04 · <b>Arc descent</b> · canopy to forest floor</span>
+  <button class="hotspot h1" style="left:58%;top:30%" data-grove="dao" data-spot="Council Clearing" data-desc="Proposals are read aloud in the clearing: DAO Commons turns governance into a place members actually visit, not a forum they avoid."><span class="dot"></span><span class="tag">Council Clearing</span></button>
+  <button class="hotspot flip h2" style="left:74%;top:48%" data-grove="map" data-spot="Survey Stone" data-desc="The survey stone holds the whole forest plan. From here every grove is one tap away — open the site map."><span class="dot"></span><span class="tag">Survey Stone · Map</span></button>
+  <div class="spotcard" data-spotcard></div>
+  <div class="content">
+    <p class="kicker reveal">Grove 03 · Governance &amp; Launches</p>
+    <h2 class="reveal d1">The Understory</h2>
+    <p class="lede reveal d2">Where the forest floor does the quiet work — proposals, treasuries and launches, rooted deep.</p>
+    <div class="cards reveal d3">
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-05.jpg" alt="DAO Commons template preview — sunlit forest clearing" /></div>
+        <span class="stack">DAO · VOTING</span><h3>DAO Commons</h3>
+        <p>Governance home with proposal timelines, delegate groves and treasury streams rendered as the river that feeds them.</p>
+        <div class="foot"><span class="price">$139<small>≈ 0.076 ETH</small></span><button class="btn solid" type="button" data-preview="DAO Commons" data-img="assets/img-05.jpg" data-price="$139 · ≈ 0.076 ETH" data-desc="Governance home with proposal timelines and delegate views. Next.js 15, Snapshot + Tally APIs, wagmi v2, Tailwind.">Preview</button></div>
+      </article>
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-03.webp" alt="Seedling Launchpad template preview — aerial forest with glowing launch pavilions" /></div>
+        <span class="stack">LAUNCHPAD · IDO</span><h3>Seedling Launchpad</h3>
+        <p>Token launches staged like sunrise: countdown canopy, tiered seedling allocations and vesting grown ring by ring.</p>
+        <div class="foot"><span class="price">$169<small>≈ 0.093 ETH</small></span><button class="btn solid" type="button" data-preview="Seedling Launchpad" data-img="assets/img-03.webp" data-price="$169 · ≈ 0.093 ETH" data-desc="Token launch staging with tiers and vesting visuals. Next.js 15, wagmi v2, Merkle allowlists, Tailwind.">Preview</button></div>
+      </article>
+      <article class="tcard">
+        <div class="thumb"><img src="assets/img-01.webp" alt="Grove Treasury template preview — glass pavilion treasury at dawn" /></div>
+        <span class="stack">TREASURY · MULTISIG</span><h3>Grove Treasury</h3>
+        <p>Multisig treasury console where signers are keepers of the grove — approvals bloom, rejections fall like leaves.</p>
+        <div class="foot"><span class="price">$109<small>≈ 0.060 ETH</small></span><button class="btn solid" type="button" data-preview="Grove Treasury" data-img="assets/img-01.webp" data-price="$109 · ≈ 0.060 ETH" data-desc="Multisig treasury console built on Safe. Next.js 15, Safe SDK, wagmi v2, Tailwind.">Preview</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 · SITE MAP / FLOOR PLAN ============ -->
+<section class="scene" id="map" data-scene="map" data-title="Forest Plan — Site Map" data-camera="pullback">
+  <div class="bgwrap" data-parallax><img src="assets/img-03.webp" alt="Photorealistic aerial panorama of the misty forest with glowing pavilions along a winding river at sunrise" /></div>
+  <div class="shade"></div>
+  <div class="content">
+    <p class="kicker reveal">The Floor Plan · Every hotspot lives here</p>
+    <h2 class="reveal d1">Forest Plan</h2>
+    <p class="lede reveal d2">One plan for the whole forest. Tap a pavilion on the plan — or a hotspot out in the trees — and the site flies you there through a cinematic cut.</p>
+    <div class="mapgrid reveal d3">
+      <div class="mapbox">
+        <svg viewBox="0 0 640 400" role="img" aria-label="Stylised top-down plan of the Forest site showing the river and four groves">
+          <path d="M-10,300 C120,260 180,330 300,290 C420,250 470,150 650,120" fill="none" stroke="rgba(157,192,139,.5)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M-10,300 C120,260 180,330 300,290 C420,250 470,150 650,120" fill="none" stroke="rgba(242,240,230,.14)" stroke-width="2" stroke-dasharray="7 9"/>
+          <path d="M110,120 C200,180 260,210 320,205 C420,196 480,240 540,300" fill="none" stroke="rgba(232,179,75,.4)" stroke-width="2" stroke-dasharray="3 7"/>
+          <g class="mapnode" data-grove="entrance" tabindex="0" role="button" aria-label="Go to Entrance Pavilion"><circle class="core" cx="110" cy="120" r="17"/><circle cx="110" cy="120" r="30" fill="none" stroke="rgba(232,179,75,.3)"/><text x="140" y="116">Entrance Pavilion</text><text class="sub" x="140" y="134">Hero · start of the walk</text></g>
+          <g class="mapnode" data-grove="defi" tabindex="0" role="button" aria-label="Go to DeFi Grove"><circle class="core" cx="320" cy="205" r="17"/><circle cx="320" cy="205" r="30" fill="none" stroke="rgba(232,179,75,.3)"/><text x="350" y="201">DeFi Grove</text><text class="sub" x="350" y="219">DEX · swaps · vaults</text></g>
+          <g class="mapnode" data-grove="nft" tabindex="0" role="button" aria-label="Go to NFT Canopy"><circle class="core" cx="540" cy="110" r="17"/><circle cx="540" cy="110" r="30" fill="none" stroke="rgba(232,179,75,.3)"/><text x="430" y="86">NFT Canopy</text><text class="sub" x="430" y="70">galleries · mints</text></g>
+          <g class="mapnode" data-grove="dao" tabindex="0" role="button" aria-label="Go to The Understory"><circle class="core" cx="520" cy="315" r="17"/><circle cx="520" cy="315" r="30" fill="none" stroke="rgba(232,179,75,.3)"/><text x="330" y="311">The Understory</text><text class="sub" x="330" y="329">DAO · treasury · launches</text></g>
+        </svg>
+      </div>
+      <div class="maplist" id="maplist">
+        <button type="button" data-grove="entrance"><span>Entrance Pavilion<small>The glass dome every visit starts in</small></span><span class="go">FLY →</span></button>
+        <button type="button" data-grove="defi"><span>DeFi Grove<small>Trading glasshouse · 3 templates</small></span><span class="go">FLY →</span></button>
+        <button type="button" data-grove="nft"><span>NFT Canopy<small>Treetop gallery walkway · 3 templates</small></span><span class="go">FLY →</span></button>
+        <button type="button" data-grove="dao"><span>The Understory<small>Governance floor · 3 templates</small></span><span class="go">FLY →</span></button>
+      </div>
+    </div>
+    <div class="filmstrip reveal d3">
+      <div class="fs-head"><b>Shot list — one location, one dawn</b><span>ONE FOREST, SHOT AT DAWN · MATCHED ANGLES · ONE EMERALD-AMBER LUT APPLIED TO EVERY FRAME</span></div>
+      <div class="fs-row">
+        <div class="shot"><img src="assets/img-01.webp" alt="Shot 1 frame — the glass pavilion at dawn" /><div class="meta"><b>SHOT 01 · DOLLY IN</b><span>Push toward the pavilion as the mist lifts</span></div></div>
+        <div class="shot"><img src="assets/img-02.webp" alt="Shot 2 frame — inside the glasshouse, holographic charts" /><div class="meta"><b>SHOT 02 · ORBIT</b><span>Circle the hologram desk, forest still behind glass</span></div></div>
+        <div class="shot"><img src="assets/img-04.webp" alt="Shot 3 frame — the canopy gallery walkway" /><div class="meta"><b>SHOT 03 · PAN</b><span>Track sideways along the hanging gallery</span></div></div>
+        <div class="shot"><img src="assets/img-05.jpg" alt="Shot 4 frame — sunlight on the forest floor" /><div class="meta"><b>SHOT 04 · ARC DOWN</b><span>Arc from canopy light down to the understory</span></div></div>
+        <div class="shot"><img src="assets/img-03.webp" alt="Shot 5 frame — aerial pull-back over the whole forest" /><div class="meta"><b>SHOT 05 · PULL-BACK</b><span>Rise above the river — the whole forest in one frame</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 · PANORAMA ============ -->
+<div id="panorama" data-scene="panorama" data-title="The Continuous Panorama">
+  <div class="sticky">
+    <div class="strip" id="panoStrip">
+      <img src="assets/img-01.webp" alt="Panorama part one — glass pavilion in the misty forest at dawn" />
+      <img src="assets/img-04.webp" alt="Panorama part two — canopy gallery walkway at golden hour" />
+      <img src="assets/img-03.webp" alt="Panorama part three — aerial sunrise over the whole forest and river" />
+      <img src="assets/img-05.jpg" alt="Panorama part four — real forest sunlight through the trees" />
+    </div>
+    <div class="pshade"></div>
+    <div class="pano-tag"><p class="kicker">No cuts · No dividers</p><h2 style="font-size:clamp(26px,3.6vw,44px)">One Continuous<br/>Panorama</h2></div>
+    <div class="pano-ui">
+      <p class="lede" style="margin:0">Keep scrolling and the forest slides sideways as a single photograph — pavilion, canopy, river and floor, stitched edge to edge.</p>
+      <div class="bar"><i id="panoBar"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 07 · ENGINE ============ -->
+<section class="scene" id="engine" data-scene="engine" data-title="Cinematic Site Engine" data-camera="dolly">
+  <div class="bgwrap" data-parallax><img src="assets/img-02.webp" alt="Photorealistic glasshouse interior at dusk — the engine room inside the forest" /></div>
+  <div class="shade"></div>
+  <div class="content">
+    <p class="kicker reveal">The Engine · This page is its output</p>
+    <h2 class="reveal d1">Describe a place.<br/>Get a cinematic site.</h2>
+    <p class="lede reveal d2">The Forest above was generated from one prompt — and shot as one sequence: a moving camera, tear-apart cuts, one dawn, one grade across every frame. Type yours — the engine re-plans the site, re-themes this page live, and hands you the blueprint.</p>
+    <div class="enginegrid reveal d3">
+      <div class="panel">
+        <h3>1 · Your idea prompt</h3>
+        <p class="hint">One or two sentences is enough. The engine reads the place, the mood and the business, then plans full-screen scenes, hotspots and a site map.</p>
+        <label for="promptInput">IDEA PROMPT</label>
+        <textarea id="promptInput">A boutique beach hotel in Phu Quoc with a slow sunrise, palm shade and rooms that open straight onto the sand</textarea>
+        <label>TRY ONE OF THESE</label>
+        <div class="chips" id="presetChips">
+          <button type="button" data-story="forest" data-preset="A Web3 templates forest to sell Web3 templates — misty pavilions, glowing charts, galleries in the canopy">Web3 Templates Forest</button>
+          <button type="button" data-story="retreat" data-preset="A luxury forest retreat — glass pavilion suites in a misty dawn forest, slow dawn light, forest bathing, a canopy spa and a long table under the trees">Luxury Forest Retreat</button>
+          <button type="button" data-preset="A boutique beach hotel in Phu Quoc with a slow sunrise, palm shade and rooms that open straight onto the sand">Beach Hotel</button>
+          <button type="button" data-preset="A mountain tea house above Da Lat, pine fog, ceramic steam and terraces over the valley">Mountain Tea House</button>
+          <button type="button" data-preset="A penthouse in District 1, Saigon — full-glass windows, river view, marble and warm brass at night">Saigon Penthouse</button>
+          <button type="button" data-preset="A specialty coffee roastery in an old Saigon shophouse, slow pour-over bar and beans roasted on site">Coffee Roastery</button>
+        </div>
+        <label for="moodSelect">CINEMATIC MOOD</label>
+        <select id="moodSelect">
+          <option value="dawn">Dawn — soft gold, long shadows</option>
+          <option value="dusk">Dusk — amber glass, deep shade</option>
+          <option value="night">Night — fireflies, lit interiors</option>
+          <option value="rain">Rain — wet stone, reflections</option>
+        </select>
+        <label>CAMERA RIG · THIS PAGE</label>
+        <div class="chips">
+          <button type="button" id="camToggle">🎥 Camera moves: ON — orbit · dolly · pan · arc</button>
+        </div>
+        <p class="hint" style="margin-top:12px">With the rig on, scrolling drives a virtual camera in every scene — and at each cut, the shot tears into slices that fly apart and reassemble as the next scene. Every generated site is planned as one sequence: one location, matched angles, one key-light direction, one grade, shot after shot.</p>
+        <div class="genrow">
+          <button class="btn solid" type="button" id="generateBtn">✦ Generate my site</button>
+          <button class="btn" type="button" id="applyBtn">Apply to this page</button>
+        </div>
+        <p class="statusline" id="statusLine"></p>
+        <div class="applycheck" id="applyCheck" hidden>
+          <b>APPLIED TO THIS PAGE — TAP A SCENE TO CHECK IT</b>
+          <div class="chips" id="applyLinks"></div>
+          <button class="btn solid" type="button" id="openSiteBtn" style="margin-top:12px">↗ Open the generated site</button>
+          <p class="hint" style="margin:10px 0 0">Opens the full site built from this blueprint as its own page in a new tab — same scenes, same catalogue, same mood grade.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>2 · Your site blueprint</h3>
+        <p class="hint">Scenes, hotspots and the map — generated in your browser. Download it or copy it; the live page above re-themes the moment you apply it.</p>
+        <div class="gen-sections" id="genSections"></div>
+        <label>SITE BLUEPRINT · JSON</label>
+        <pre id="blueprint">{ Press “Generate my site” — your blueprint appears here. }</pre>
+        <div class="genrow">
+          <button class="btn" type="button" id="downloadBtn">↓ Download blueprint</button>
+          <button class="btn" type="button" id="copyBtn">Copy blueprint</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 · FINALE ============ -->
+<section class="scene finale" id="finale" data-scene="finale" data-title="Own a Grove" data-camera="pullback">
+  <div class="bgwrap" data-parallax><img src="assets/img-01.webp" alt="Photorealistic glass pavilion glowing in the misty forest at dawn — the Forest at rest" /></div>
+  <div class="shade"></div>
+  <div class="content">
+    <p class="kicker reveal">Every template · Yours forever</p>
+    <h2 class="reveal d1" style="font-size:clamp(38px,6.4vw,84px)">Own a grove<br/>in the Forest.</h2>
+    <p class="lede reveal d2">One payment, lifetime updates, and a site your visitors walk through instead of scrolling past.</p>
+    <div class="stats reveal d3">
+      <span class="pill"><b>9</b>&nbsp;templates</span>
+      <span class="pill"><b>98+</b>&nbsp;Lighthouse performance</span>
+      <span class="pill"><b>7 days</b>&nbsp;support grove-side</span>
+      <span class="pill">From&nbsp;<b>$99</b></span>
+    </div>
+    <div class="reveal d3" style="margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="btn solid" href="#defi" data-fly="defi" style="min-height:52px;padding:14px 26px">Browse the groves</a>
+      <a class="btn" href="#engine" data-fly="engine" style="min-height:52px;padding:14px 26px">Build your own site →</a>
+    </div>
+  </div>
+  <p class="foot">FOREST — A LIVE DEMO GENERATED BY THE CINEMATIC SITE ENGINE · EVERY SCENE FULL-SCREEN, EVERY TRANSITION A CUT IN ONE FILM</p>
+</section>
+</main>
+
+<!-- template preview overlay -->
+<div id="preview" role="dialog" aria-modal="true" aria-label="Template preview">
+  <div class="pbg"><img id="pvImg" src="assets/img-01.webp" alt="Template preview" /></div>
+  <div class="pshade"></div>
+  <button class="pclose" id="pvClose" type="button" aria-label="Close preview">✕</button>
+  <div class="pcontent">
+    <p class="kicker">Live template preview</p>
+    <h2 id="pvName" style="font-size:clamp(34px,5vw,58px)"></h2>
+    <p class="lede" id="pvDesc" style="font-size:19px"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center">
+      <span class="pill" id="pvPrice" style="font-size:14px"></span>
+      <button class="btn solid" type="button" id="pvBuy">Get this template</button>
+      <span id="pvNote" style="font-size:12.5px;color:var(--accent2)"></span>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+/* ---------- smooth scroll (Lenis if available, native fallback) ---------- */
+var lenis=null;
+try{
+  if(window.Lenis && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    lenis=new Lenis({duration:1.25,smoothWheel:true});
+    var rafL=function(t){lenis.raf(t);requestAnimationFrame(rafL)};requestAnimationFrame(rafL);
+  }
+}catch(e){lenis=null}
+function scrollToEl(el){
+  if(!el)return;
+  if(lenis){lenis.scrollTo(el,{offset:0,duration:1.6})}
+  else{el.scrollIntoView({behavior:"smooth"})}
+}
+
+/* ---------- scenes, rail, progress ---------- */
+var scenes=$$("[data-scene]");
+var rail=$("#rail");
+scenes.forEach(function(sc){
+  var b=document.createElement("button");b.type="button";
+  b.setAttribute("aria-label",sc.getAttribute("data-title")||sc.id);
+  b.innerHTML="<i></i>";
+  b.addEventListener("click",function(){flyTo(sc.id)});
+  rail.appendChild(b);
+});
+var railBtns=$$("button",rail);
+var progress=$("#progressline"), panoBar=$("#panoBar"), panoSec=$("#panorama"), strip=$("#panoStrip"), panoPin=$("#panorama .sticky");
+
+/* ---------- camera rig setup: depth layers + tear-apart slices ---------- */
+var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var camOn=!reducedMotion;
+scenes.forEach(function(sc){
+  var wrap=$("[data-parallax]",sc);if(!wrap)return;
+  var img=$("img",wrap);if(!img)return;
+  var src=img.getAttribute("src");
+  /* out-of-focus foreground layer — moves against the camera for depth */
+  var fg=document.createElement("div");fg.className="fg-layer";fg.style.backgroundImage="url("+src+")";
+  var shade=$(".shade",sc);if(shade&&shade.nextSibling)sc.insertBefore(fg,shade.nextSibling);else sc.appendChild(fg);
+  sc._fg=fg;
+  if(sc.getAttribute("data-split")==="1"){
+    var slices=document.createElement("div");slices.className="slices";sc._slices=[];
+    for(var i=0;i<5;i++){
+      var sl=document.createElement("div");sl.className="slice";
+      sl.style.left=(i*20)+"%";sl.style.width="20.15%";
+      var im=document.createElement("img");im.src=src;im.alt="";
+      im.style.width="500%";im.style.marginLeft=(-i*100)+"%";
+      sl.appendChild(im);slices.appendChild(sl);sc._slices.push(sl);
+    }
+    /* the base photograph stays in place beneath the slices, so when the
+       shot tears apart the gaps show the photograph itself — never blank */
+    if(wrap.nextSibling)sc.insertBefore(slices,wrap.nextSibling);else sc.appendChild(slices);
+    sc._layer=slices;sc._base=wrap;
+  }else{
+    sc._layer=wrap;
+  }
+});
+var camToggle=$("#camToggle");
+function paintCamToggle(){if(camToggle)camToggle.textContent=camOn?"🎥 Camera moves: ON — orbit · dolly · pan · arc":"🎥 Camera moves: OFF — still frames";}
+if(camToggle){paintCamToggle();camToggle.addEventListener("click",function(){camOn=!camOn;paintCamToggle()})}
+
+function onScrollFrame(){
+  var y=window.scrollY||0, max=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(max>0?(y/max*100):0)+"%";
+  /* camera rig: dolly / orbit / pan / arc / pull-back + tear-apart slices */
+  scenes.forEach(function(sc){
+    var layer=sc._layer;if(!layer)return;
+    var r=sc.getBoundingClientRect(),vh=window.innerHeight;
+    if(r.bottom<-260||r.top>vh+260){return}
+    var prog=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height)));
+    var c=(prog-.5), base=(r.top+r.height/2-vh/2)*0.10;
+    var tx=0,ty=base,rot=0,scale=1.14;
+    if(camOn){
+      var mode=sc.getAttribute("data-camera")||"dolly";
+      if(mode==="dolly"){scale=1.05+0.15*prog;ty=base+c*-34}
+      else if(mode==="orbit"){scale=1.17;rot=c*4.6;tx=c*-58;ty=base+c*-10}
+      else if(mode==="pan"){scale=1.17;tx=c*88}
+      else if(mode==="arc"){scale=1.15;tx=c*-46;ty=base+c*-40;rot=c*-3.1}
+      else if(mode==="pullback"){scale=1.24-0.19*prog;ty=base+c*22}
+    }
+    layer.style.transform="translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) rotate("+rot.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
+    if(sc._base)sc._base.style.transform=layer.style.transform;
+    if(sc._fg)sc._fg.style.transform="translate3d("+(tx*-0.55).toFixed(1)+"px,"+(c*-56).toFixed(1)+"px,0)";
+    if(sc._slices){
+      var t=camOn?Math.min(1,Math.max(0,(Math.abs(c)-0.30)/0.20)):0;
+      sc._slices.forEach(function(sl,i){var d=i-2;
+        sl.style.transform="translate3d("+(d*t*17).toFixed(1)+"px,"+(d*t*42).toFixed(1)+"px,0) rotate("+(d*t*1.7).toFixed(2)+"deg)"});
+    }
+  });
+  /* panorama drive — the frame is pinned by native position:sticky, which the
+     compositor moves in the same pass as the scroll itself, so it can never
+     lag a frame behind and shake the way a JS transform pin does. Only the
+     sideways strip travel is scripted, from the section's scroll progress. */
+  if(panoSec&&strip){
+    var pr=panoSec.getBoundingClientRect();
+    var total=panoSec.offsetHeight-(panoPin?panoPin.offsetHeight:window.innerHeight);
+    var p=total>0?Math.min(1,Math.max(0,-pr.top/total)):0;
+    var dist=Math.max(0,strip.offsetWidth-window.innerWidth);
+    strip.style.transform="translate3d("+(-p*dist).toFixed(1)+"px,0,0)";
+    if(panoBar)panoBar.style.width=(p*100)+"%";
+    var inPano=pr.top<=0&&pr.bottom>=window.innerHeight;
+    $("#vtPano").classList.toggle("on",inPano);
+    $("#vtFlow").classList.toggle("on",!inPano);
+  }
+  requestAnimationFrame(onScrollFrame);
+}
+requestAnimationFrame(onScrollFrame);
+
+/* reveals + active scene */
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){$$(".reveal",e.target).forEach(function(r){r.classList.add("in")});e.target.classList.add("inview")}});
+},{threshold:.18});
+scenes.forEach(function(sc){io.observe(sc)});
+var ioActive=new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if(e.isIntersecting){
+      var idx=scenes.indexOf(e.target);
+      railBtns.forEach(function(b,i){b.classList.toggle("on",i===idx)});
+      var g=e.target.getAttribute("data-scene");
+      $$(".mapnode").forEach(function(n){n.classList.toggle("lit",n.getAttribute("data-grove")===g)});
+      $$("#maplist button").forEach(function(n){n.classList.toggle("lit",n.getAttribute("data-grove")===g)});
+    }
+  });
+},{rootMargin:"-42% 0px -42% 0px"});
+scenes.forEach(function(sc){ioActive.observe(sc)});
+
+/* ---------- cinematic fly-to ---------- */
+var wipe=$("#wipe"),wipeTitle=$("#wipeTitle"),wipeSub=$("#wipeSub"),flying=false;
+function flyTo(id,label){
+  var el=document.getElementById(id);if(!el||flying)return;
+  var title=label||el.getAttribute("data-title")||(typeof STORIES!=="undefined"&&STORIES[currentStory]?STORIES[currentStory].brand:"THE FOREST");
+  flying=true;
+  wipeTitle.textContent=title.toUpperCase();
+  wipeSub.textContent="CINEMATIC SITE ENGINE · CUT TO SCENE";
+  wipe.classList.add("show");
+  setTimeout(function(){
+    scrollToEl(el);
+    setTimeout(function(){wipe.classList.remove("show");flying=false;flashGroove(id)},750);
+  },480);
+}
+function flashGroove(id){
+  $$(".hotspot").forEach(function(h){
+    if(h.getAttribute("data-grove")===id){h.classList.add("lit");setTimeout(function(){h.classList.remove("lit")},2600)}
+  });
+}
+$$("[data-fly]").forEach(function(a){
+  a.addEventListener("click",function(ev){ev.preventDefault();flyTo(a.getAttribute("data-fly"))});
+});
+$("#vtFlow").addEventListener("click",function(){flyTo("entrance","Back to the Flow")});
+$("#vtPano").addEventListener("click",function(){flyTo("panorama","The Continuous Panorama")});
+
+/* ---------- hotspots <-> map ---------- */
+function lightMap(grove){
+  $$(".mapnode").forEach(function(n){n.classList.toggle("lit",n.getAttribute("data-grove")===grove)});
+  $$("#maplist button").forEach(function(n){n.classList.toggle("lit",n.getAttribute("data-grove")===grove)});
+}
+$$(".scene").forEach(function(scene){
+  var card=$("[data-spotcard]",scene);if(!card)return;
+  $$(".hotspot",scene).forEach(function(h){
+    h.addEventListener("click",function(){
+      var grove=h.getAttribute("data-grove");
+      lightMap(grove);
+      var same=grove===scene.getAttribute("data-scene");
+      card.innerHTML="<h3>"+h.getAttribute("data-spot")+"</h3><p>"+h.getAttribute("data-desc")+"</p>"+
+        "<div class='row'>"+
+        (same?"":"<button class='btn solid' type='button' data-act='fly'>Fly to this grove →</button>")+
+        "<button class='btn' type='button' data-act='map'>◎ See on site map</button>"+
+        "<button class='btn' type='button' data-act='close'>Close</button></div>";
+      card.classList.add("show");
+      var fly=$("[data-act='fly']",card),mp=$("[data-act='map']",card),cl=$("[data-act='close']",card);
+      if(fly)fly.addEventListener("click",function(){card.classList.remove("show");flyTo(grove)});
+      mp.addEventListener("click",function(){card.classList.remove("show");flyTo("map","Forest Plan — Site Map");setTimeout(function(){lightMap(grove)},1400)});
+      cl.addEventListener("click",function(){card.classList.remove("show")});
+    });
+  });
+});
+function mapGo(grove){flyTo(grove);lightMap(grove)}
+$$(".mapnode").forEach(function(n){
+  n.addEventListener("click",function(){mapGo(n.getAttribute("data-grove"))});
+  n.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();mapGo(n.getAttribute("data-grove"))}});
+});
+$$("#maplist button").forEach(function(b){b.addEventListener("click",function(){mapGo(b.getAttribute("data-grove"))})});
+
+/* ---------- template preview overlay ---------- */
+var preview=$("#preview"),pvImg=$("#pvImg"),pvName=$("#pvName"),pvDesc=$("#pvDesc"),pvPrice=$("#pvPrice"),pvNote=$("#pvNote"),pvTimer=null;
+$$("[data-preview]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    pvImg.src=btn.getAttribute("data-img");pvImg.alt=btn.getAttribute("data-preview")+" — full-screen template preview";
+    pvName.textContent=btn.getAttribute("data-preview");
+    pvDesc.textContent=btn.getAttribute("data-desc");
+    pvPrice.textContent=btn.getAttribute("data-price");
+    pvNote.textContent="";
+    if(pvTimer){clearTimeout(pvTimer);pvTimer=null}
+    preview.classList.add("show");document.body.style.overflow="hidden";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){preview.classList.add("in")})});
+  });
+});
+function closePreview(){
+  if(!preview.classList.contains("show"))return;
+  preview.classList.remove("in");document.body.style.overflow="";
+  if(pvTimer)clearTimeout(pvTimer);
+  pvTimer=setTimeout(function(){preview.classList.remove("show");pvTimer=null},520);
+}
+$("#pvClose").addEventListener("click",closePreview);
+preview.addEventListener("click",function(e){if(e.target===preview)closePreview()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closePreview()});
+$("#pvBuy").addEventListener("click",function(){
+  pvNote.textContent=(typeof currentStory!=="undefined"&&currentStory==="retreat")
+    ? "Demo booking — in the live retreat this opens the reservation calendar for "+pvName.textContent+"."
+    : (typeof appliedProfile!=="undefined"&&appliedProfile)
+    ? appliedProfile.buyNote(pvName.textContent)
+    : "Demo checkout — in the live store this opens wallet checkout for "+pvName.textContent+".";
+});
+
+/* ---------- the engine: prompt -> site ---------- */
+var IMG={hero:"assets/img-01.webp",interior:"assets/img-02.webp",canopy:"assets/img-04.webp",panorama:"assets/img-03.webp",forest:"assets/img-05.jpg"};
+/* matched photo sets — five shots per generated theme, planned as one film */
+var SETS={
+ beach:{hero:"assets/img-06.webp",court:"assets/img-07.webp",room:"assets/img-08.webp",spa:"assets/img-09.webp",aerial:"assets/img-10.webp"},
+ tea:{hero:"assets/img-11.webp",hall:"assets/img-12.webp",terrace:"assets/img-13.webp",kiln:"assets/img-14.webp",aerial:"assets/img-15.webp"},
+ pent:{hero:"assets/img-16.webp",salon:"assets/img-17.webp",kitchen:"assets/img-18.webp",terrace:"assets/img-19.webp",aerial:"assets/img-20.webp"},
+ coffee:{front:"assets/img-21.webp",bar:"assets/img-22.webp",roast:"assets/img-23.webp",library:"assets/img-24.webp",plan:"assets/img-25.webp"},
+ retreat:{hero:"assets/img-26.webp",suite:"assets/img-27.webp",spa:"assets/img-28.webp",table:"assets/img-29.webp",aerial:"assets/img-30.webp"}
+};
+/* ---------- engine data: one catalogue + one site profile per theme ----------
+   Every generated site is a complete place: a brand, five scenes and a
+   catalogue of nine real items (three per scene) that "Apply" renders into
+   the live page's cards — and that the standalone generated site reuses. */
+var CATALOG={
+ forest:[
+  {name:"Canopy DEX",stack:"DEX · ANALYTICS",price:"$149",sub:"≈ 0.082 ETH",img:IMG.interior,desc:"Full trading terminal with live depth charts, pool explorer and a canopy-light theme system. Audit-ready contracts included.",full:"Full trading terminal with live depth charts, pool explorer and a canopy-light theme system. Next.js 15, wagmi v2, RainbowKit, Tailwind."},
+  {name:"MossSwap",stack:"SWAP · AMM",price:"$119",sub:"≈ 0.065 ETH",img:IMG.hero,desc:"A gentle one-screen swap experience for first-time users — big targets, plain language, gas shown in dollars, not gwei.",full:"A gentle one-screen swap experience for first-time users. Next.js 15, wagmi v2, Uniswap SDK, Tailwind."},
+  {name:"Fern Vault",stack:"VAULTS · YIELD",price:"$189",sub:"≈ 0.104 ETH",img:IMG.panorama,desc:"Yield vault dashboard with strategy timelines, risk rings and one-click harvest — every vault drawn as a pavilion on the map.",full:"Yield vault dashboard with strategy timelines and risk rings. Next.js 15, viem, Yearn-style vault adapters, Tailwind."},
+  {name:"Gallery Canopy",stack:"GALLERY · MARKETPLACE",price:"$129",sub:"≈ 0.071 ETH",img:IMG.canopy,desc:"A walk-through marketplace: collections as rooms, drops as clearings. Floor-price rails and trait filters built in.",full:"A walk-through marketplace with collection rooms and drop clearings. Next.js 15, Reservoir SDK, wagmi v2, Tailwind."},
+  {name:"Firefly Mint",stack:"MINT · DROPS",price:"$99",sub:"≈ 0.054 ETH",img:IMG.forest,desc:"Mint pages that glow at dusk: phased allowlists, live supply fireflies, and a reveal moment worth screenshotting.",full:"Phased mint pages with allowlists and live supply visuals. Next.js 15, thirdweb SDK, wagmi v2, Tailwind."},
+  {name:"Rootbound Market",stack:"MARKET · ESCROW",price:"$159",sub:"≈ 0.087 ETH",img:IMG.interior,desc:"Peer-to-peer market with on-chain escrow roots — every listing anchored, every dispute traceable to the block it grew from.",full:"P2P market with on-chain escrow and dispute trails. Next.js 15, wagmi v2, Safe multisig hooks, Tailwind."},
+  {name:"DAO Commons",stack:"DAO · VOTING",price:"$139",sub:"≈ 0.076 ETH",img:IMG.forest,desc:"Governance home with proposal timelines, delegate groves and treasury streams rendered as the river that feeds them.",full:"Governance home with proposal timelines and delegate views. Next.js 15, Snapshot + Tally APIs, wagmi v2, Tailwind."},
+  {name:"Seedling Launchpad",stack:"LAUNCHPAD · IDO",price:"$169",sub:"≈ 0.093 ETH",img:IMG.panorama,desc:"Token launches staged like sunrise: countdown canopy, tiered seedling allocations and vesting grown ring by ring.",full:"Token launch staging with tiers and vesting visuals. Next.js 15, wagmi v2, Merkle allowlists, Tailwind."},
+  {name:"Grove Treasury",stack:"TREASURY · MULTISIG",price:"$109",sub:"≈ 0.060 ETH",img:IMG.hero,desc:"Multisig treasury console where signers are keepers of the grove — approvals bloom, rejections fall like leaves.",full:"Multisig treasury console built on Safe. Next.js 15, Safe SDK, wagmi v2, Tailwind."}],
+ retreat:[
+  {name:"Glasshouse Suite",stack:"SUITE · SLEEPS 2",price:"$420",sub:"per night · breakfast included",img:SETS.retreat.suite,desc:"The original pavilion: wraparound glass, a cedar soaking tub on the deck and a bed facing the sunrise gap in the trees.",full:"Wraparound glass suite for two with a cedar soaking tub, king bed, rain shower and a private deck in the trees — 68 m² of glass and dawn."},
+  {name:"Dawn Pavilion",stack:"SUITE · SLEEPS 2–3",price:"$380",sub:"per night · breakfast included",img:SETS.retreat.hero,desc:"Closest to the arrival clearing — first light reaches this roof before any other, and the mist burns off over your terrace.",full:"The first pavilion on the path, built for sunrise: east-facing glass, a terrace over the fern floor and room for a third guest."},
+  {name:"River Pavilion",stack:"SUITE · SLEEPS 4",price:"$640",sub:"per night · breakfast included",img:SETS.retreat.aerial,desc:"The largest house, set where the river bends — two bedrooms, a glass lounge and a deck that hangs over the water.",full:"Two-bedroom glass pavilion over the river bend: glass lounge, double soaking tub and a deck that hangs above the water."},
+  {name:"Treetop Circuit",stack:"WALKWAY · ALL GUESTS",price:"$45",sub:"per guest · full day",img:SETS.retreat.spa,desc:"Sauna, cold plunge and soaking tubs linked by the canopy walkway — a slow circuit above the forest floor.",full:"The full canopy circuit: cedar sauna, cold plunge and three soaking tubs linked by the treetop walkway, dawn to dusk."},
+  {name:"Forest Bathing",stack:"RITUAL · GUIDED",price:"$30",sub:"per guest · 2 hours",img:SETS.retreat.hero,desc:"A two-hour guided shinrin-yoku walk at dawn — no destination, no phones, tea waiting at the survey stone.",full:"Guided dawn forest bathing with a retreat host: slow walking, breath work among the ferns and tea at the survey stone."},
+  {name:"Glass Treatment Room",stack:"TREATMENT · BY BOOKING",price:"$85",sub:"per treatment · 60 min",img:SETS.retreat.spa,desc:"Massage and facials in a glass room inside the trees — the forest is the wallpaper, and it changes by the hour.",full:"A glass treatment room in the canopy: deep-tissue massage, facials and warm-stone rituals with the forest on every side."},
+  {name:"Chef's Table in the Clearing",stack:"DINNER · NIGHTLY",price:"$95",sub:"per guest · seven courses",img:SETS.retreat.table,desc:"Seven courses cooked over open fire at the long table — mushrooms, herbs and greens gathered within a kilometre.",full:"Seven open-fire courses at the long table in the clearing, cooked from the garden and the forest that morning. One seating, nightly."},
+  {name:"Dawn Tea & Breakfast",stack:"MORNING · AT DAWN",price:"Included",sub:"for suite guests",img:SETS.retreat.suite,desc:"Tea at first light on the aerial deck, then breakfast carried to your pavilion — still warm from the kitchen path.",full:"Dawn tea on the aerial deck at first light, then a full breakfast delivered to your pavilion — bread, eggs, fruit and forest honey."},
+  {name:"Fire Circle Supper",stack:"EVENING · WEEKENDS",price:"$60",sub:"per guest · weekends",img:SETS.retreat.table,desc:"A slower, smaller supper around the fire circle — stories, broth and whatever the baker pulled from the oven.",full:"A small supper around the fire circle: broth, fire bread and seasonal plates, cooked and eaten under the trees."}],
+ beach:[
+  {name:"Palm Court Welcome",stack:"EXPERIENCE · ARRIVAL",price:"Included",sub:"for staying guests",img:SETS.beach.court,desc:"Check-in under the palms with a cold towel, a lemongrass welcome drink and the day's tide chart.",full:"Check-in under the palms: cold towel, lemongrass welcome drink, the day's tide chart and a slow walk to your room along the sand path."},
+  {name:"Sunrise Yoga Deck",stack:"WELLNESS · DAILY",price:"$15",sub:"per guest · 6:00 AM",img:SETS.beach.hero,desc:"Sixty minutes on the deck as the sun comes up over the Gulf of Thailand — mats, towels and herbal tea included.",full:"Sixty minutes of guided yoga on the beach deck at sunrise, with mats, towels and herbal tea — all levels, maximum twelve guests."},
+  {name:"Beachfront Cabana Day",stack:"BEACH · FULL DAY",price:"$40",sub:"per cabana · towels included",img:SETS.beach.spa,desc:"A shaded cabana on the sand with towels, iced water and a call button for the beach bar.",full:"A private shaded cabana on the sand for the full day: towels, iced water, fruit at noon and a call button for the beach bar."},
+  {name:"Sand Room",stack:"ROOM · SLEEPS 2",price:"$140",sub:"per night · breakfast included",img:SETS.beach.room,desc:"Thirty-eight square metres opening straight onto the sand — step from the bed to the beach, no corridor in between.",full:"A 38 m² room for two that opens straight onto the sand: king bed, outdoor rain shower, terrace loungers and breakfast served on the terrace."},
+  {name:"Palm Suite",stack:"SUITE · SLEEPS 2–3",price:"$210",sub:"per night · breakfast included",img:SETS.beach.court,desc:"A suite under the palm canopy with an outdoor shower and a terrace turned toward the sunset.",full:"A suite under the palm canopy: separate living corner, outdoor shower, sunset terrace and room for a third guest on the day bed."},
+  {name:"Family Shore House",stack:"HOUSE · SLEEPS 5",price:"$320",sub:"per night · breakfast included",img:SETS.beach.aerial,desc:"Two rooms, a shaded veranda and a hammock garden, twenty steps from the waterline.",full:"A two-room shore house for five: shaded veranda, hammock garden, outdoor kitchen corner and breakfast for the whole family."},
+  {name:"Tide Pool Ritual",stack:"SPA · 90 MIN",price:"$65",sub:"per guest",img:SETS.beach.spa,desc:"Warm-stone massage and a sea-salt scrub in the open pavilion at the waterline, timed to the tide.",full:"Ninety minutes at the waterline pavilion: sea-salt scrub, warm-stone massage and a scalp ritual, timed so the tide is coming in."},
+  {name:"Sunset Sauna & Plunge",stack:"SPA · EVENING",price:"$25",sub:"per guest",img:SETS.beach.hero,desc:"Cedar sauna, cold plunge and herbal tea as the light goes down over the water.",full:"The evening circuit: cedar sauna, cold plunge pool and herbal tea on the deck, from golden hour until the first stars."},
+  {name:"Beach Dinner for Two",stack:"DINING · NIGHTLY",price:"$90",sub:"for two · five courses",img:SETS.beach.court,desc:"Five courses at a table set on the sand — the catch of the day, grilled over coconut husks.",full:"Five courses served at a private table on the sand: the catch of the day grilled over coconut husks, garden herbs and a rum baba to finish."}],
+ tea:[
+  {name:"Pour Room Seat",stack:"EXPERIENCE · SLOW BAR",price:"$9",sub:"per seat · one pot",img:SETS.tea.hall,desc:"A seat at the pour counter: watch your tea brewed gongfu-style, three infusions deep.",full:"A seat at the pour counter in the steaming hall — one pot of highland oolong brewed gongfu-style, three infusions, with the brewer explaining each pour."},
+  {name:"First Flush Oolong · 100g",stack:"TEA · RETAIL",price:"$22",sub:"spring harvest",img:SETS.tea.terrace,desc:"Hand-rolled oolong from the terraces below the house, sealed the week it was picked.",full:"100 g of hand-rolled highland oolong from the spring first flush, grown on the terraces below the house and vacuum-sealed the week it was picked."},
+  {name:"Tea & Cake Pairing",stack:"PAIRING · AFTERNOON",price:"$16",sub:"per guest",img:SETS.tea.hall,desc:"Four teas matched with four small cakes from the house kitchen, served at the counter.",full:"Four house teas matched with four small cakes — oolong with sesame, black tea with ginger, green with pandan, herbal with honey."},
+  {name:"Terrace Table for Two",stack:"TABLE · VALLEY VIEW",price:"$18",sub:"minimum spend",img:SETS.tea.terrace,desc:"A corner table on the top terrace, above the valley cloud line.",full:"A corner table for two on the top terrace, above the cloud line — reserved for two hours, any pots from the menu count toward the minimum."},
+  {name:"Sunrise Terrace Breakfast",stack:"MORNING · DAILY",price:"$14",sub:"per guest",img:SETS.tea.terrace,desc:"Congee, eggs and the first pot of the day, served as the fog lifts off the fields.",full:"Congee, farm eggs, pickles and the first pot of the day on the top terrace, served from 5:30 as the fog lifts off the tea fields."},
+  {name:"Terrace Event Hire",stack:"PRIVATE · UP TO 30",price:"$260",sub:"per evening",img:SETS.tea.aerial,desc:"The whole top terrace after closing — tea, lanterns and the valley below.",full:"The whole top terrace after closing for up to thirty guests: tea service, lanterns, a cake table and the valley below in the dark."},
+  {name:"Ceramic & Steam Set",stack:"TEAWARE · HANDMADE",price:"$48",sub:"kiln-fired on site",img:SETS.tea.kiln,desc:"A cup, pot and tray set thrown and fired in the Kiln Room — each one slightly different.",full:"A handmade set from the Kiln Room: one 300 ml pot, two cups and a bamboo-inlaid tray, thrown and wood-fired on site — each set slightly different."},
+  {name:"Kiln Firing Watch",stack:"EXPERIENCE · WEEKLY",price:"$12",sub:"per guest · 1 hour",img:SETS.tea.kiln,desc:"Stand at the kiln mouth on firing day and watch the cups turn to glass and ash.",full:"One hour at the kiln on firing day: watch a full firing with the potter, learn the ash glazes, and pick a cup from the previous firing to take home."},
+  {name:"Overnight Tea Room",stack:"STAY · SLEEPS 2",price:"$75",sub:"per night",img:SETS.tea.hero,desc:"A cedar room above the pour hall — wake to steam, mist and the smell of fresh leaf.",full:"A cedar room above the pour hall for two: wake to steam and mist, breakfast on the terrace and the first pot of the day included."}],
+ penthouse:[
+  {name:"Glass Salon",stack:"LIVING · FULL GLASS",price:"212 m²",sub:"living · dining · two glass walls",img:SETS.pent.salon,desc:"Double-height living space wrapped in glass on two sides — the river bend in one direction, the skyline in the other.",full:"The main salon: double-height glass on two sides, Calacatta marble floors, a river-bend view and seating for twelve without moving a chair."},
+  {name:"Private Lift Lobby",stack:"ARRIVAL · PRIVATE",price:"12 m²",sub:"direct lift access",img:SETS.pent.hero,desc:"The lift opens into your own lobby — no shared corridor, no waiting, no neighbours.",full:"A private lift lobby with direct car access: the lift opens into the residence, with a separate service entrance for staff and deliveries."},
+  {name:"Chef's Kitchen",stack:"KITCHEN · BRASS & MARBLE",price:"38 m²",sub:"chef's counter for 8",img:SETS.pent.kitchen,desc:"Calacatta marble, warm brass and a chef's counter that seats eight — built for a private chef, used daily.",full:"A working chef's kitchen in marble and warm brass: six-burner range, wine fridge, and a counter that seats eight for chef's-table evenings."},
+  {name:"Sky Primary Suite",stack:"SUITE · RIVER VIEW",price:"64 m²",sub:"bath · dressing · balcony",img:SETS.pent.salon,desc:"Wake above the river: a suite with a stone bath, dressing room and a private balcony over the bend.",full:"The primary suite: king platform facing the river, stone soaking bath against the glass, dressing room and a private balcony over the bend."},
+  {name:"Guest Suite",stack:"GUEST · ENSUITE",price:"41 m²",sub:"sleeps 2 · own entrance",img:SETS.pent.terrace,desc:"A full second suite for guests or staff, with its own entrance from the lobby.",full:"A complete guest suite with ensuite bath and its own entrance from the private lobby — equally suited to family, guests or live-in staff."},
+  {name:"Spa Bathroom",stack:"BATH · STONE",price:"22 m²",sub:"soaking tub · river view",img:SETS.pent.salon,desc:"A stone soaking tub placed against the glass — bathe above the city, steam on the windows.",full:"The spa bathroom: a carved stone soaking tub against the glass wall, rain shower for two and heated floors — bathe above the city."},
+  {name:"Night Terrace",stack:"OUTDOOR · 27TH FLOOR",price:"46 m²",sub:"skyline on three sides",img:SETS.pent.terrace,desc:"The terrace wraps the corner — sunset over the river first, city lights after dark.",full:"A 46 m² corner terrace on the 27th floor: outdoor kitchen, fire table and the skyline on three sides — sunset over the river, lights after dark."},
+  {name:"Wine & Cigar Room",stack:"LOUNGE · CLIMATE SET",price:"18 m²",sub:"400-bottle cellar",img:SETS.pent.kitchen,desc:"A cedar-lined room kept at cellar temperature, with the skyline behind the glass.",full:"A cedar-lined lounge held at cellar temperature: 400-bottle storage, humidor wall and a tasting counter with the skyline behind the glass."},
+  {name:"Smart Glass System",stack:"SYSTEM · WHOLE HOME",price:"1 tap",sub:"light · blinds · climate · privacy",img:SETS.pent.aerial,desc:"Lighting, blinds, climate and glass privacy from one panel — or one sentence.",full:"Whole-home control from one panel: lighting scenes, motorised blinds, climate per room and switchable privacy glass in every bathroom."}],
+ coffee:[
+  {name:"Slow Bar Seat",stack:"EXPERIENCE · POUR-OVER",price:"$6",sub:"per seat · one brew",img:SETS.coffee.bar,desc:"A stool at the slow bar: pick a bean, watch it brewed pour-over or phin, ask anything.",full:"A stool at the slow bar: choose from three origins and watch your coffee brewed pour-over or traditional phin, with the brewer talking you through it."},
+  {name:"Signature Phin Blend · 250g",stack:"BEANS · RETAIL",price:"$14",sub:"roasted on site",img:SETS.coffee.roast,desc:"The house blend — robusta and arabica from Dak Lak, roasted ten steps from the bar.",full:"250 g of the house phin blend: Dak Lak robusta and arabica, roasted in the back room ten steps from the bar — whole bean or ground for phin."},
+  {name:"Single-Origin Tasting Flight",stack:"TASTING · 3 ORIGINS",price:"$11",sub:"per guest",img:SETS.coffee.bar,desc:"Three origins side by side: Da Lat arabica, Dak Lak robusta and a rotating guest lot.",full:"Three origins brewed side by side — Da Lat arabica, Dak Lak robusta and a rotating guest lot — with tasting notes and the roast dates on the table."},
+  {name:"Roast Room Tour",stack:"TOUR · WEEKENDS",price:"$8",sub:"per guest · 40 min",img:SETS.coffee.roast,desc:"Watch a full roast cycle in the back room and cup the result straight off the cooling tray.",full:"Forty minutes in the roast room: watch a full roast cycle, hear first crack, and cup the result straight off the cooling tray."},
+  {name:"Brew Class for Two",stack:"CLASS · HANDS-ON",price:"$35",sub:"for two · 2 hours",img:SETS.coffee.bar,desc:"Phin, V60 and French press — a hands-on class at the slow bar with the head brewer.",full:"A two-hour hands-on class for two at the slow bar: phin, V60 and French press, with a bag of beans each to take home."},
+  {name:"Ceramic Phin Set",stack:"GOODS · HANDMADE",price:"$24",sub:"cup · phin · tray",img:SETS.coffee.library,desc:"A stoneware phin set made for the roastery by a Bat Trang studio.",full:"A stoneware phin set — cup, phin filter and tray — made for the roastery by a Bat Trang ceramics studio, glazed in the house colours."},
+  {name:"Cold Brew Growler · 1L",stack:"READY TO DRINK",price:"$13",sub:"18-hour steep",img:SETS.coffee.library,desc:"Slow-steeped cold brew in a returnable glass growler — bring it back for a refill discount.",full:"One litre of 18-hour cold brew in a returnable glass growler — bring the bottle back and refills are $9."},
+  {name:"Roaster's Choice Subscription",stack:"SUBSCRIPTION · MONTHLY",price:"$29",sub:"2 × 250g monthly",img:SETS.coffee.roast,desc:"Two bags a month, chosen by the roaster — always roasted the same week they ship.",full:"Two 250 g bags a month, chosen by the roaster from the newest lots — always roasted the same week they ship, pause or cancel anytime."},
+  {name:"Shophouse Event Hire",stack:"PRIVATE · UP TO 25",price:"$180",sub:"per evening",img:SETS.coffee.plan,desc:"The whole shophouse after hours — slow bar open, beans roasting, courtyard strung with lights.",full:"The whole shophouse after hours for up to twenty-five guests: slow bar open, a live roast in the back room and the courtyard strung with lights."}],
+ generic:[
+  {name:"The Arrival Experience",stack:"EXPERIENCE · SIGNATURE",price:"$45",sub:"per guest",img:IMG.hero,desc:"The signature way in — the full arrival sequence, exactly as the first scene promises.",full:"The signature arrival experience: the full first-scene sequence with a host, at the best hour of the day."},
+  {name:"House Classic",stack:"SIGNATURE · GUEST FAVOURITE",price:"$85",sub:"per guest",img:IMG.interior,desc:"The one everybody books first — the heart of the place, done properly.",full:"The guest favourite at the heart of the site: the main space, the full ritual, nothing rushed."},
+  {name:"The Full Story",stack:"EXPERIENCE · FULL DAY",price:"$120",sub:"per guest",img:IMG.panorama,desc:"Every scene in one day — arrival to finale, in the order the film tells it.",full:"The complete walk in one day: all five scenes in order, with the catalogue highlights included at each stop."},
+  {name:"Atelier Session",stack:"WORKSHOP · SMALL GROUP",price:"$60",sub:"per guest · 2 hours",img:IMG.canopy,desc:"A small-group session in the gallery scene — hands-on, unhurried, maximum six.",full:"A two-hour hands-on session in the gallery space, maximum six guests, materials and refreshments included."},
+  {name:"Private Booking",stack:"PRIVATE · BY REQUEST",price:"$240",sub:"per group",img:IMG.forest,desc:"The whole scene to yourselves — booked privately, paced entirely by you.",full:"A private booking of the main scene for your group alone — your pace, your order, a host on call."},
+  {name:"The Seasonal Special",stack:"SEASONAL · LIMITED",price:"$70",sub:"per guest",img:IMG.interior,desc:"Whatever this season does best here — limited dates, announced in the gallery.",full:"The seasonal special: built around whatever this place does best right now — limited dates each season."},
+  {name:"Member's Table",stack:"MEMBERS · MONTHLY",price:"$35",sub:"per guest",img:IMG.hero,desc:"A monthly gathering at the long table — first access to everything new.",full:"The monthly members' gathering: first access to new experiences, seasonal tastings and one long table."},
+  {name:"Gift the Visit",stack:"GIFT · ANY DATE",price:"$50",sub:"per voucher",img:IMG.panorama,desc:"A voucher for the full arrival experience — any date, no expiry rush.",full:"A gift voucher covering the arrival experience for one guest, valid any date for twelve months."},
+  {name:"The Complete Works",stack:"COLLECTION · EVERYTHING",price:"$300",sub:"per group",img:IMG.canopy,desc:"Everything in the catalogue, one booking — the whole place, start to finish.",full:"The complete works: every catalogue experience in one booking for your group, across a full day and evening."}]
+};
+var SITE_PROFILES={
+ forest:{brand:"FOREST",brandSub:"WEB3 TEMPLATES · EST. 2026",mark:"F",cat:"forest",heroKicker:"Web3 Templates Forest · Live demo Nº 01",
+  pills:["<b>9</b>&nbsp;templates in the groves","<b>4</b>&nbsp;groves · 1 site map","Next.js · wagmi · Tailwind","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE FOREST CONTINUES",groveSub:"templates",buyLabel:"Get this template",
+  buyNote:function(n){return "Demo checkout — in the live store this opens wallet checkout for "+n+"."},
+  finale:{kicker:"Every template · Yours forever",title:"Own a grove<br/>in the Forest.",lede:"One payment, lifetime updates, and a site your visitors walk through instead of scrolling past.",stats:["<b>9</b>&nbsp;templates","<b>98+</b>&nbsp;Lighthouse performance","<b>7 days</b>&nbsp;support grove-side","From&nbsp;<b>$99</b>"],cta1:"Browse the groves"}},
+ retreat:{brand:"FERNHOLM",brandSub:"LUXURY FOREST RETREAT · EST. 2026",mark:"F",cat:"retreat",heroKicker:"Luxury Forest Retreat · Live demo Nº 02",
+  pills:["<b>6</b>&nbsp;pavilion suites in the trees","<b>3</b>&nbsp;clearings · 1 retreat plan","Sleeps 2–4 · breakfast in the pavilion","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE RETREAT CONTINUES",groveSub:"suites & experiences",buyLabel:"Reserve",
+  buyNote:function(n){return "Demo booking — in the live retreat this opens the reservation calendar for "+n+"."},
+  finale:{kicker:"Stays · From $380 a Night",title:"Wake up<br/>inside the Forest.",lede:"Six glass pavilions, one long table, and a forest that does the entertaining. Reserve the dawn.",stats:["<b>6</b>&nbsp;suites","<b>5:30</b>&nbsp;dawn tea, daily","<b>1</b>&nbsp;long table","From&nbsp;<b>$380</b>&nbsp;a night"],cta1:"See the suites"}},
+ beach:{brand:"SOLMARA",brandSub:"BOUTIQUE BEACH HOTEL · PHU QUOC",mark:"S",cat:"beach",heroKicker:"Boutique Beach Hotel · Phu Quoc, Vietnam",
+  pills:["<b>24</b>&nbsp;rooms & suites on the sand","<b>3</b>&nbsp;venues · 1 shore plan","Sunrise side · Gulf of Thailand","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE SHORE CONTINUES",groveSub:"rooms & venues",buyLabel:"Book",
+  buyNote:function(n){return "Demo booking — in the live hotel this opens the reservation page for "+n+"."},
+  finale:{kicker:"Rooms · From $140 a Night",title:"Wake up<br/>on the sand.",lede:"Twenty-four rooms, one slow sunrise and a beach that starts where your floor ends. Reserve the dawn.",stats:["<b>24</b>&nbsp;rooms & suites","<b>5:45</b>&nbsp;sunrise, most days","<b>1</b>&nbsp;private beach","From&nbsp;<b>$140</b>&nbsp;a night"],cta1:"See the rooms"}},
+ tea:{brand:"SUONG MAI",brandSub:"MOUNTAIN TEA HOUSE · DA LAT",mark:"S",cat:"tea",heroKicker:"Mountain Tea House · Da Lat Highlands",
+  pills:["<b>3</b>&nbsp;terraces over the valley","<b>1</b>&nbsp;kiln room · cups fired on site","Highland oolong · spring flush","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE TEA HOUSE CONTINUES",groveSub:"rooms & tastings",buyLabel:"Reserve",
+  buyNote:function(n){return "Demo booking — in the live tea house this reserves "+n+"."},
+  finale:{kicker:"Visits · From $9 a Seat",title:"Tea above<br/>the clouds.",lede:"One mountain, one kiln, and terraces that disappear into the fog. Come for a pot, stay for the firing.",stats:["<b>3</b>&nbsp;terraces","<b>1,500 m</b>&nbsp;above the sea","<b>4</b>&nbsp;harvests a year","From&nbsp;<b>$9</b>&nbsp;a seat"],cta1:"See the terraces"}},
+ penthouse:{brand:"AURELIA SKY",brandSub:"PENTHOUSE · DISTRICT 1, SAIGON",mark:"A",cat:"penthouse",heroKicker:"Penthouse · District 1, Saigon",
+  pills:["<b>212 m²</b>&nbsp;of glass living space","<b>27th</b>&nbsp;floor · river bend view","Marble · brass · full-glass walls","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE PENTHOUSE CONTINUES",groveSub:"rooms & systems",buyLabel:"Book a viewing",
+  buyNote:function(n){return "Demo enquiry — in the live listing this books a private viewing of "+n+"."},
+  finale:{kicker:"For Sale · District 1",title:"Live above<br/>the river.",lede:"212 square metres of glass on the 27th floor — one owner, one view, no second chance at this bend of the river.",stats:["<b>212 m²</b>&nbsp;of living space","<b>27th</b>&nbsp;floor","<b>2</b>&nbsp;suites + guest suite","<b>1</b>&nbsp;private lift lobby"],cta1:"Book a viewing"}},
+ coffee:{brand:"MOC ROASTERY",brandSub:"SPECIALTY COFFEE · OLD SAIGON SHOPHOUSE",mark:"M",cat:"coffee",heroKicker:"Specialty Coffee Roastery · Saigon",
+  pills:["<b>3</b>&nbsp;origins on the slow bar","<b>1</b>&nbsp;roast room · roasted on site","Old shophouse · courtyard seating","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE ROASTERY CONTINUES",groveSub:"brews & goods",buyLabel:"Order / Book",
+  buyNote:function(n){return "Demo order — in the live roastery this adds "+n+" to your order."},
+  finale:{kicker:"Beans · From $6 a Brew",title:"Slow coffee,<br/>old Saigon.",lede:"A shophouse, a roaster and a slow bar — beans roasted ten steps from your cup, every single day.",stats:["<b>3</b>&nbsp;origins daily","<b>10</b>&nbsp;steps to the roaster","<b>1928</b>&nbsp;shophouse, restored","From&nbsp;<b>$6</b>&nbsp;a brew"],cta1:"See the menu"}},
+ generic:{brand:"THE NEW PLACE",brandSub:"A CINEMATIC SITE · EST. 2026",mark:"N",cat:"generic",heroKicker:"A New Cinematic Site · Live demo",
+  pills:["<b>9</b>&nbsp;experiences & bookings","<b>3</b>&nbsp;spaces · 1 site plan","Built from one idea prompt","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE SITE CONTINUES",groveSub:"experiences",buyLabel:"Book",
+  buyNote:function(n){return "Demo booking — in the live site this opens booking for "+n+"."},
+  finale:{kicker:"Open · Every Day",title:"Come and<br/>walk through it.",lede:"One place, five scenes, and everything bookable from a single walk. Start at the arrival.",stats:["<b>5</b>&nbsp;scenes","<b>9</b>&nbsp;experiences","<b>1</b>&nbsp;site plan","From&nbsp;<b>$45</b>"],cta1:"See the spaces"}}
+};
+var THEMES=[
+ {keys:["web3","crypto","nft","defi","token","blockchain","wallet"],profile:"forest",name:"THE FOREST",tag:"A marketplace that grows like a forest — every template a pavilion in the trees.",
+  scenes:[["Entrance Pavilion","Hero · wallet connect in the dome",IMG.hero],["DeFi Grove","Trading glasshouse — DEX, swaps, vaults",IMG.interior],["NFT Canopy","Treetop gallery walkway",IMG.canopy],["The Understory","DAO, treasury and launches on the forest floor",IMG.forest],["Forest Plan","Aerial site map over the river",IMG.panorama]],
+  ledes:["Dashboards grown in glass. Swap, lend and vault interfaces with the forest still visible through every chart.","Galleries at canopy height. Artwork catches the same golden hour as the leaves around it.","Where the forest floor does the quiet work — proposals, treasuries and launches, rooted deep."]},
+ {keys:["forest retreat","pavilion suite","glamping","treehouse","forest lodge","canopy suite","retreat"],profile:"retreat",name:"FERNHOLM",tag:"A luxury forest retreat of glass pavilion suites in a misty dawn forest — wake inside the trees, dine under them, and let the mist set the schedule.",
+  scenes:[["Arrival Pavilion","Hero · the glass pavilion in dawn mist",SETS.retreat.hero],["Pavilion Suites","Glass suites standing among the trees",SETS.retreat.suite],["Canopy Spa","Treetop walkway, soaking tubs and sauna",SETS.retreat.spa],["The Forest Table","One long table in the clearing",SETS.retreat.table],["Retreat Plan","Aerial site map over the river",SETS.retreat.aerial]],
+  ledes:["Glass pavilion suites standing in the mist — a bed inside the forest, with the dawn as the only alarm.","A spa strung through the treetops — heat, water and quiet, at the height where the birds start their day.","Dinner happens in the clearing — one long table, and whatever the garden and the forest offered that morning."]},
+ {keys:["beach","hotel","resort","island","ocean","sea","phu quoc"],profile:"beach",name:"SOLMARA",tag:"A boutique beach hotel that unfolds like a slow sunrise — every room a full-screen breath of sea air.",
+  scenes:[["Arrival Shore","Hero · first light on the water",SETS.beach.hero],["Palm Court","Lobby under the palms",SETS.beach.court],["Sand Rooms","Suites opening straight onto the sand",SETS.beach.room],["Tide Spa","Wellness at the waterline",SETS.beach.spa],["Shore Plan","Site map along the beach path",SETS.beach.aerial]],
+  ledes:["Check in under the palms — no lobby rush, just a cold towel, a welcome drink and the sound of water twenty steps away.","Suites that open straight onto the sand — wake with the sunrise, step out of bed and into the shallows.","Wellness at the waterline — warm stone, sea salt and shade, timed to the tide."]},
+ {keys:["mountain","tea","da lat","dalat","pine","valley","highland"],profile:"tea",name:"SUONG MAI TEA HOUSE",tag:"A mountain tea house in the pine fog — steam, ceramic and terraces over the valley.",
+  scenes:[["Fog Gate","Hero · pines in morning mist",SETS.tea.hero],["Steaming Hall","The pour room, ceramic and cedar",SETS.tea.hall],["Valley Terraces","Tea fields stepping down the slope",SETS.tea.terrace],["Kiln Room","Where the cups are fired",SETS.tea.kiln],["House Plan","Map of terraces and paths",SETS.tea.aerial]],
+  ledes:["The pour room: ceramic, cedar and steam — every pot brewed gongfu-style at the counter while the fog moves through the pines.","Terraces step down the valley slope — tea fields, cloud line and tables placed where the view does the talking.","Where the cups are fired — a working kiln room; watch a firing, then drink from the last one."]},
+ {keys:["penthouse","saigon","apartment","city","skyline","district"],profile:"penthouse",name:"AURELIA SKY",tag:"A penthouse above the river — full glass, warm brass, and the city performing below every window.",
+  scenes:[["Sky Entrance","Hero · the river at dusk",SETS.pent.hero],["Glass Salon","Living space wrapped in glass",SETS.pent.salon],["Brass Kitchen","Chef's counter in marble and brass",SETS.pent.kitchen],["Night Terrace","The skyline as wallpaper",SETS.pent.terrace],["Sky Plan","Floor plan in the clouds",SETS.pent.aerial]],
+  ledes:["Living space wrapped in glass — the river bend on one side, the skyline on the other, marble and warm brass underfoot.","A chef's counter kitchen in marble and brass — built for a private chef, used every day.","The night terrace: the skyline as wallpaper, and the city performing below every window."]},
+ {keys:["coffee","cafe","café","roaster","espresso","pour-over"],profile:"coffee",name:"MOC ROASTERY",tag:"A specialty coffee roastery in an old shophouse — slow bars, warm wood, beans roasted ten steps away.",
+  scenes:[["Shophouse Front","Hero · the old facade at golden hour",SETS.coffee.front],["Slow Bar","Pour-over and phin, brewed to order",SETS.coffee.bar],["Roast Room","Beans roasted on site, daily",SETS.coffee.roast],["Bean Library","Origins shelved like books",SETS.coffee.library],["House Plan","Map of the shophouse floors",SETS.coffee.plan]],
+  ledes:["The slow bar: pour-over and phin brewed to order, ten steps from the roaster that made them possible.","The roast room — beans roasted on site daily; watch a full cycle, then cup it off the cooling tray.","Origins shelved like books — take a bag home, or take the whole shophouse for an evening."]}
+];
+function pickTheme(prompt){
+  var p=prompt.toLowerCase();
+  for(var i=1;i<THEMES.length;i++){for(var j=0;j<THEMES[i].keys.length;j++){if(p.indexOf(THEMES[i].keys[j])>-1)return THEMES[i]}}
+  for(var k=0;k<THEMES[0].keys.length;k++){if(p.indexOf(THEMES[0].keys[k])>-1)return THEMES[0]}
+  return {profile:"generic",name:"THE NEW PLACE",tag:"A cinematic site grown from your prompt — one seamless walk, every scene full-screen.",
+   scenes:[["The Arrival","Hero · the first frame of the film",IMG.hero],["The Heart","The main space, image-led",IMG.interior],["The Gallery","Details hung like art",IMG.canopy],["The Grounds","Outside, at golden hour",IMG.forest],["The Plan","Site map of every scene",IMG.panorama]],
+   ledes:["The heart of the place — image-led, unhurried, and shot as the second frame of one film.","Details hung like art — the gallery scene, where the small things get the full-screen treatment.","Outside, at golden hour — the grounds, the air and the long way back."]};
+}
+var CAMS=["Dolly push-in","Orbit","Lateral pan","Arc descent","Pull-back"];
+var lastBlueprint=null,lastTheme=null,lastPrompt="",lastMood="dawn",appliedProfile=null;
+var MOOD_LABELS={dawn:"Dawn — soft gold, long shadows",dusk:"Dusk — amber glass, deep shade",night:"Night — fireflies, lit interiors",rain:"Rain — wet stone, reflections"};
+/* the mood is a real colour grade: one CSS filter variable drives every
+   photograph on the page (scenes, slices, panorama, shot list, previews) */
+var MOOD_GRADES={
+ dawn:"saturate(.94) contrast(1.06) sepia(.22) hue-rotate(-6deg) brightness(.99)",
+ dusk:"saturate(1.05) contrast(1.1) sepia(.38) hue-rotate(-16deg) brightness(.8)",
+ night:"saturate(.78) contrast(1.14) sepia(.1) hue-rotate(18deg) brightness(.55)",
+ rain:"saturate(.6) contrast(1.05) sepia(.04) hue-rotate(8deg) brightness(.85)"};
+function moodGrade(m){return MOOD_GRADES[m]||MOOD_GRADES.dawn}
+function applyGrade(){document.documentElement.style.setProperty("--grade",moodGrade(lastMood))}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function generate(){
+  var prompt=$("#promptInput").value.trim()||"A place worth walking through";
+  lastMood=$("#moodSelect").value;
+  var theme=pickTheme(prompt);
+  lastTheme=theme;lastPrompt=prompt;
+  var moodLabel=MOOD_LABELS[lastMood];
+  var prof=SITE_PROFILES[theme.profile]||SITE_PROFILES.generic;
+  var items=CATALOG[prof.cat]||CATALOG.generic;
+  lastBlueprint={
+    engine:"Cinematic Site Engine · 2026 edition",
+    generatedFromPrompt:prompt,
+    mood:moodLabel,
+    gradeFilter:moodGrade(lastMood),
+    site:{name:theme.name,tagline:theme.tag,brand:prof.brand,accent:themeAccent(theme),accentSoft:themeAccent2(theme),
+      layout:"Full-screen image-led scenes, one seamless vertical flow",
+      panorama:"Continuous horizontal panorama, no visible divisions — the frame is pinned by the browser's native sticky positioning (never a JavaScript transform pin, so it cannot lag a frame behind the scroll or shake), the photographs overlap with cross-fade blend zones instead of hard joins, and the frame fades into the page background at its top and bottom edges",
+      transitions:"Tear-apart cuts — the base photograph stays visible beneath the slices as the shot splits into slices, flies apart and reassembles as the next scene, so no frame is ever blank; cinematic wipe for map flights",
+      camera:"Realtime scroll-driven camera in every scene — orbit, dolly, pan, arc, pull-back — with foreground and background depth layers moving at different rates",
+      responsive:"Desktop parallax and effects preserved intact on mobile"},
+    scenes:theme.scenes.map(function(s,i){return{id:"scene-"+(i+1),title:s[0],role:s[1],image:s[2],camera:CAMS[i],layout:"100svh · moving-camera background · tear-apart cut to next scene · hotspot linked to site map"}}),
+    catalog:items.map(function(it,i){return{name:it.name,category:it.stack,price:it.price+" "+it.sub,scene:theme.scenes[1+Math.floor(i/3)][0],image:it.img}}),
+    film:{concept:"All images are planned as shots of ONE sequence in ONE location — never unrelated photos",
+      subject:theme.name+" — the same place in every shot: exteriors, interiors and aerials of one location",
+      lighting:"One time of day and one key-light direction planned across all shots",
+      grade:"One colour grade / LUT applied across every shot — here, the mood's CSS filter: "+moodGrade(lastMood),
+      continuity:"Matching camera height and lens feel; each shot ends where the next begins",
+      shots:theme.scenes.map(function(s,i){return{shot:i+1,frame:s[0],camera:CAMS[i]}})},
+    siteMap:{nodes:theme.scenes.map(function(s){return s[0]}),rule:"Every hotspot flies to its node on the plan; every node flies back to its scene"}
+  };
+  $("#blueprint").textContent=JSON.stringify(lastBlueprint,null,2);
+  var wrap=$("#genSections");wrap.innerHTML="";
+  theme.scenes.forEach(function(s,i){
+    var d=document.createElement("div");d.className="gsec";
+    d.innerHTML="<img src='"+s[2]+"' alt='' /><span><b>0"+(i+1)+" · "+s[0]+"</b><small>"+s[1]+" · Camera: "+CAMS[i]+" · Shot "+(i+1)+" of one film</small></span>";
+    wrap.appendChild(d);
+  });
+  $("#statusLine").textContent="✓ Blueprint ready — “"+theme.name+"”, "+theme.scenes.length+" scenes, "+items.length+" catalogue items, mood: "+moodLabel+". Press “Apply to this page” to rebuild the live site with it.";
+  return lastBlueprint;
+}
+var ACCENTS={forest:["#e8b34b","#9dc08b"],retreat:["#e8b34b","#9dc08b"],beach:["#f0a35e","#7fc4b5"],tea:["#d8c690","#8fae94"],penthouse:["#e3b565","#a8b6c4"],coffee:["#d99a55","#a3b18a"],generic:["#e8b34b","#9dc08b"]};
+function themeAccent(t){return (ACCENTS[t.profile]||ACCENTS.generic)[0]}
+function themeAccent2(t){return (ACCENTS[t.profile]||ACCENTS.generic)[1]}
+var SECTION_IDS=["entrance","defi","nft","dao","map"];
+var GROVE_IDS=["defi","nft","dao"];
+function setSceneImage(secId,src){
+  var sec=document.getElementById(secId);if(!sec)return;
+  var wrap=$("[data-parallax]",sec);if(!wrap)return;
+  var img=$("img",wrap);if(img)img.src=src;
+  if(sec._fg)sec._fg.style.backgroundImage="url("+src+")";
+  if(sec._slices)sec._slices.forEach(function(sl){var im=$("img",sl);if(im)im.src=src});
+}
+/* ---------- apply: rebuild the WHOLE live page from the blueprint ---------- */
+function renderSite(theme){
+  var prof=SITE_PROFILES[theme.profile]||SITE_PROFILES.generic;
+  var items=CATALOG[prof.cat]||CATALOG.generic;
+  var root=document.documentElement.style;
+  root.setProperty("--accent",themeAccent(theme));
+  root.setProperty("--accent2",themeAccent2(theme));
+  applyGrade();
+  document.title=prof.brand+" — "+prof.brandSub+" · Cinematic Site Engine";
+  setText(".brand .mark",prof.mark);setText(".brand b",prof.brand);setText(".brand small",prof.brandSub);
+  GROVE_IDS.forEach(function(g,i){setText('.topnav a[data-fly="'+g+'"]',theme.scenes[i+1][0].toUpperCase())});
+  SECTION_IDS.forEach(function(id,i){var el=document.getElementById(id);if(el)el.setAttribute("data-title",theme.scenes[i][0])});
+  var fn0=document.getElementById("finale");if(fn0)fn0.setAttribute("data-title","Finale — "+prof.brand);
+  railBtns.forEach(function(b,i){var sc=scenes[i];if(sc)b.setAttribute("aria-label",sc.getAttribute("data-title")||sc.id)});
+  /* hero */
+  var en=document.getElementById("entrance");
+  setText(".kicker",prof.heroKicker,en);
+  $$("[data-bind='siteName']").forEach(function(el){el.textContent=theme.name});
+  $$("[data-bind='siteTagline']").forEach(function(el){el.textContent=theme.tag});
+  $$("[data-bind='promptEcho']").forEach(function(el){el.textContent="“"+lastPrompt+"”"});
+  $$(".herometa .pill",en).forEach(function(p,i){if(prof.pills[i]!=null)p.innerHTML=prof.pills[i]});
+  setText(".cuetxt",prof.cue,en);
+  /* one film, five shots: swap every scene photograph (bg + fg + slices) */
+  SECTION_IDS.forEach(function(id,i){setSceneImage(id,theme.scenes[i][2])});
+  SECTION_IDS.forEach(function(id,i){var sec=document.getElementById(id);var cl=$(".camlabel",sec);if(cl)cl.innerHTML="Shot 0"+(i+1)+" · <b>"+CAMS[i]+"</b> · one shoot, five shots"});
+  /* entrance hotspots point at the new scenes too */
+  $$(".hotspot",en).forEach(function(h){
+    var g=h.getAttribute("data-grove");var idx=SECTION_IDS.indexOf(g);if(idx<0||idx>3)return;
+    var t=theme.scenes[idx];
+    h.setAttribute("data-spot",t[0]);
+    h.setAttribute("data-desc",t[1]+" — at "+prof.brand+". Tap “Fly to this grove” and the site cuts straight to that scene.");
+    setText(".tag",idx===0?t[0]:t[0]+" →",h);
+  });
+  /* the three catalogue scenes: kicker, title, lede, hotspots, all 9 cards */
+  GROVE_IDS.forEach(function(gid,gi){
+    var sec=document.getElementById(gid);if(!sec)return;
+    var sc=theme.scenes[gi+1];
+    setText(".kicker","Scene 0"+(gi+2)+" · "+sc[1],sec);
+    setText("h2",sc[0],sec);
+    setText(".lede",theme.ledes[gi],sec);
+    $$(".hotspot",sec).forEach(function(h){
+      var g=h.getAttribute("data-grove");
+      if(g==="map"){
+        h.setAttribute("data-spot",theme.scenes[4][0]);
+        h.setAttribute("data-desc","The survey point holds the whole site plan. From here every scene is one tap away — open the plan.");
+        setText(".tag",theme.scenes[4][0]+" · Plan",h);
+        return;
+      }
+      var idx=SECTION_IDS.indexOf(g);if(idx<0||idx>3)return;
+      var t=theme.scenes[idx];
+      h.setAttribute("data-spot",t[0]);
+      h.setAttribute("data-desc",t[1]+" — at "+prof.brand+". Tap “Fly to this grove” and the site cuts straight to that scene.");
+      setText(".tag",t[0],h);
+    });
+    $$(".tcard",sec).forEach(function(card,ci){
+      var it=items[gi*3+ci];if(!it)return;
+      var th=$(".thumb img",card);if(th){th.src=it.img;th.alt=it.name+" — "+prof.brand}
+      var chip=$(".cat",card);
+      if(!chip){chip=document.createElement("span");chip.className="cat";var tw=$(".thumb",card);if(tw)tw.appendChild(chip)}
+      if(chip)chip.textContent=sc[0];
+      setText(".stack",it.stack,card);
+      setText("h3",it.name,card);
+      setText("p",it.desc,card);
+      var pr=$(".price",card);if(pr)pr.innerHTML=esc(it.price)+"<small>"+esc(it.sub)+"</small>";
+      var b=$("[data-preview]",card);
+      if(b){b.setAttribute("data-preview",it.name);b.setAttribute("data-img",it.img);b.setAttribute("data-price",it.price+" · "+it.sub);b.setAttribute("data-desc",it.full)}
+    });
+  });
+  $$(".spotcard").forEach(function(c){c.classList.remove("show")});
+  /* site map: title, nodes, list, shot list */
+  var mp=document.getElementById("map");
+  setText(".kicker","The Site Plan · Every hotspot lives here",mp);
+  setText("h2",theme.scenes[4][0],mp);
+  setText(".lede","One plan for the whole site. Tap a place on the plan — or a hotspot out in the scenes — and the site flies you there through a cinematic cut.",mp);
+  $$(".mapnode",mp).forEach(function(n){
+    var idx=SECTION_IDS.indexOf(n.getAttribute("data-grove"));if(idx<0||idx>3)return;
+    var ts=$$("text",n);if(ts[0])ts[0].textContent=theme.scenes[idx][0];if(ts[1])ts[1].textContent=theme.scenes[idx][1];
+    n.setAttribute("aria-label","Go to "+theme.scenes[idx][0]);
+  });
+  $$("#maplist button").forEach(function(b,i){
+    var g=["entrance","defi","nft","dao"][i];var idx=SECTION_IDS.indexOf(g);if(idx<0)return;
+    var sp=$("span",b);if(sp&&sp.childNodes[0])sp.childNodes[0].textContent=theme.scenes[idx][0];
+    setText("small",idx===0?"Start of the walk":prof.groveSub+" · 3 featured",b);
+  });
+  setText(".fs-head b","Shot list — one location, one shoot",mp);
+  setText(".fs-head span","ONE LOCATION · MATCHED ANGLES · ONE "+lastMood.toUpperCase()+" GRADE ACROSS EVERY FRAME",mp);
+  $$(".shot",mp).forEach(function(s,i){
+    if(!theme.scenes[i])return;
+    var im=$("img",s);if(im)im.src=theme.scenes[i][2];
+    setText(".meta b","SHOT 0"+(i+1)+" · "+CAMS[i].toUpperCase(),s);
+    setText(".meta span",theme.scenes[i][0]+" — "+theme.scenes[i][1],s);
+  });
+  /* panorama strip: the same five shots, sideways */
+  var stripImgs=$$("#panoStrip img");
+  [0,2,4,3].forEach(function(si,k){if(stripImgs[k])stripImgs[k].src=theme.scenes[si][2]});
+  setText("#panorama .pano-ui .lede","Keep scrolling and the whole place slides sideways as a single photograph — every scene stitched edge to edge, no cuts, no dividers.");
+  /* engine lede + finale */
+  setText("#engine .content > .lede",theme.name+" above was generated from one prompt — and shot as one sequence: a moving camera, tear-apart cuts, one light, one grade across every frame. Type yours — the engine re-plans the site, re-themes this page live, and hands you the blueprint.");
+  var fn=document.getElementById("finale");
+  setText(".kicker",prof.finale.kicker,fn);
+  var fh=$("h2",fn);if(fh)fh.innerHTML=prof.finale.title;
+  setText(".lede",prof.finale.lede,fn);
+  $$(".stats .pill",fn).forEach(function(p,i){if(prof.finale.stats[i]!=null)p.innerHTML=prof.finale.stats[i]});
+  var ctas=$$(".content a.btn",fn);if(ctas[0])ctas[0].textContent=prof.finale.cta1;if(ctas[1])ctas[1].textContent="Build your own site →";
+  setText(".foot",prof.brand+" — A LIVE DEMO GENERATED BY THE CINEMATIC SITE ENGINE · EVERY SCENE FULL-SCREEN, EVERY TRANSITION A CUT IN ONE FILM",fn);
+  var pvb=$("#pvBuy");if(pvb)pvb.textContent=prof.buyLabel;
+}
+function renderApplyCheck(theme){
+  var box=$("#applyCheck");if(!box)return;
+  var links=$("#applyLinks");links.innerHTML="";
+  SECTION_IDS.forEach(function(id,i){
+    var b=document.createElement("button");b.type="button";
+    b.textContent="0"+(i+1)+" · "+theme.scenes[i][0];
+    b.addEventListener("click",function(){
+      $$("#applyLinks button").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on");flyTo(id,theme.scenes[i][0]);
+    });
+    links.appendChild(b);
+  });
+  var fb=document.createElement("button");fb.type="button";fb.textContent="Finale";
+  fb.addEventListener("click",function(){
+    $$("#applyLinks button").forEach(function(x){x.classList.remove("on")});
+    fb.classList.add("on");flyTo("finale","Finale");
+  });
+  links.appendChild(fb);
+  box.hidden=false;
+}
+function applyTheme(fly){
+  if(!lastBlueprint)generate();
+  var t=lastTheme;if(!t)return;
+  appliedProfile=SITE_PROFILES[t.profile]||SITE_PROFILES.generic;
+  if(typeof currentStory!=="undefined")currentStory="custom";
+  renderSite(t);
+  renderApplyCheck(t);
+  $$("[data-story-btn]").forEach(function(b){b.classList.remove("on")});
+  $("#statusLine").textContent="✓ Applied — this page is now “"+t.name+"” ("+appliedProfile.brand+"), graded for "+MOOD_LABELS[lastMood]+". Check each scene with the list below, or open the generated site on its own.";
+  if(fly!==false)flyTo("entrance",t.name);
+}
+/* ---------- the generated site: a complete standalone page from the blueprint ---------- */
+function absUrl(src){try{return new URL(src,document.baseURI).href}catch(e){return src}}
+function buildStandaloneSite(){
+  var t=lastTheme;if(!t)return "";
+  var prof=appliedProfile||SITE_PROFILES[t.profile]||SITE_PROFILES.generic;
+  var items=CATALOG[prof.cat]||CATALOG.generic;
+  var grade=moodGrade(lastMood);
+  var css=":root{--accent:"+themeAccent(t)+";--accent2:"+themeAccent2(t)+"}"
+   +"*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070d08;color:#f2f0e6;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}"
+   +"header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(180deg,rgba(5,9,6,.75),rgba(5,9,6,0))}"
+   +"header b{font-family:Georgia,serif;font-weight:400;letter-spacing:.3em;font-size:15px}header nav{display:flex;gap:4px;flex-wrap:wrap}"
+   +"header nav a{color:rgba(242,240,230,.75);text-decoration:none;font-size:11.5px;letter-spacing:.12em;padding:9px 10px}"
+   +".scene{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}"
+   +".bg{position:absolute;inset:-10% 0;will-change:transform}.bg img{width:100%;height:100%;object-fit:cover;filter:"+grade+"}"
+   +".shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,6,.38),rgba(5,9,6,0) 28%,rgba(5,9,6,0) 46%,rgba(5,9,6,.68) 84%,#070d08)}"
+   +".content{position:relative;z-index:2;padding:110px 6vw 64px;max-width:1240px;width:100%;margin:0 auto}"
+   +".kicker{font-size:11px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase;margin:0 0 12px;font-weight:700}"
+   +"h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.03}h1{font-size:clamp(46px,10vw,120px);letter-spacing:.05em}h2{font-size:clamp(34px,5.4vw,62px)}"
+   +".lede{font-family:Georgia,serif;font-style:italic;font-size:clamp(18px,2.3vw,25px);color:rgba(242,240,230,.78);max-width:620px;line-height:1.4}"
+   +".cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}"
+   +".card{border:1px solid rgba(242,240,230,.16);background:rgba(10,18,12,.62);border-radius:18px;padding:18px;backdrop-filter:blur(12px)}"
+   +".card .thumb{height:84px;border-radius:10px;overflow:hidden;position:relative;margin:-4px -4px 10px}.card .thumb img{width:100%;height:100%;object-fit:cover;filter:"+grade+"}"
+   +".card .thumb .cat{position:absolute;left:8px;bottom:8px;background:rgba(7,13,8,.78);border:1px solid rgba(242,240,230,.2);font-size:10px;letter-spacing:.12em;font-weight:700;padding:4px 8px;border-radius:99px}"
+   +".card .stack{font-size:10.5px;letter-spacing:.16em;color:var(--accent2);font-weight:700}.card h3{font-family:Georgia,serif;font-weight:400;font-size:21px;margin:5px 0}"
+   +".card p{font-size:13.5px;line-height:1.55;color:rgba(242,240,230,.72);margin:0 0 12px}.price{font-size:18px;font-weight:600}.price small{display:block;font-size:11px;color:rgba(242,240,230,.5);font-weight:400}"
+   +".finale{align-items:center;text-align:center;justify-content:center}.finale .lede{margin-left:auto;margin-right:auto}"
+   +".bp{max-width:900px;margin:0 auto;padding:26px 20px 10px}.bp summary{cursor:pointer;letter-spacing:.14em;font-size:12px;color:var(--accent)}"
+   +".bp pre{font-size:11px;line-height:1.6;background:rgba(0,0,0,.45);border:1px solid rgba(242,240,230,.14);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap}"
+   +"footer{text-align:center;padding:22px;color:rgba(242,240,230,.45);font-size:11.5px;letter-spacing:.14em}"
+   +"@media(max-width:820px){.cards{grid-template-columns:1fr}header nav{display:none}}";
+  var nav=t.scenes.map(function(s,i){return "<a href='#s"+(i+1)+"'>"+esc(s[0].toUpperCase())+"</a>"}).join("");
+  var scenesHtml=t.scenes.map(function(s,i){
+    var cards="";
+    if(i>=1&&i<=3){
+      cards="<div class='cards'>"+items.slice((i-1)*3,(i-1)*3+3).map(function(it){
+        return "<article class='card'><div class='thumb'><img src='"+absUrl(it.img)+"' alt='"+esc(it.name)+"'/><span class='cat'>"+esc(s[0])+"</span></div><span class='stack'>"+esc(it.stack)+"</span><h3>"+esc(it.name)+"</h3><p>"+esc(it.desc)+"</p><span class='price'>"+esc(it.price)+"<small>"+esc(it.sub)+"</small></span></article>";
+      }).join("")+"</div>";
+    }
+    var head=i===0?"<h1>"+esc(t.name)+"</h1>":"<h2>"+esc(s[0])+"</h2>";
+    var lede=i===0?t.tag:t.ledes[i-1];
+    return "<section class='scene' id='s"+(i+1)+"'><div class='bg'><img src='"+absUrl(s[2])+"' alt='"+esc(s[0])+"'/></div><div class='shade'></div><div class='content'><p class='kicker'>Shot 0"+(i+1)+" · "+CAMS[i]+" · "+esc(s[1])+"</p>"+head+"<p class='lede'>"+esc(lede)+"</p>"+cards+"</div></section>";
+  }).join("");
+  var bp=JSON.stringify(lastBlueprint,null,2).replace(/</g,"\\u003c").replace(/&/g,"&amp;");
+  return "<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>"+esc(prof.brand)+" — "+esc(t.name)+" · generated site</title><style>"+css+"</style></head><body>"
+   +"<header><b>"+esc(prof.brand)+"</b><nav>"+nav+"</nav></header><main>"+scenesHtml+"</main>"
+   +"<section class='scene finale'><div class='content'><p class='kicker'>"+esc(prof.finale.kicker)+"</p><h2>"+prof.finale.title+"</h2><p class='lede'>"+esc(prof.finale.lede)+"</p></div></section>"
+   +"<details class='bp'><summary>SITE BLUEPRINT · JSON — generated from: “"+esc(lastPrompt)+"”</summary><pre>"+bp+"</pre></details>"
+   +"<footer>GENERATED BY THE CINEMATIC SITE ENGINE · MOOD: "+esc(MOOD_LABELS[lastMood].toUpperCase())+" · ONE LOCATION, ONE GRADE ON EVERY FRAME</footer>"
+   +"<script>var bgs=document.querySelectorAll('.bg');function f(){for(var i=0;i<bgs.length;i++){var r=bgs[i].parentElement.getBoundingClientRect();var p=(r.top+r.height/2-window.innerHeight/2)*0.08;bgs[i].style.transform='translate3d(0,'+p.toFixed(1)+'px,0) scale(1.12)'}requestAnimationFrame(f)}requestAnimationFrame(f);<\/script>"
+   +"</body></html>";
+}
+$("#generateBtn").addEventListener("click",generate);
+$("#applyBtn").addEventListener("click",function(){applyTheme(true)});
+$("#openSiteBtn").addEventListener("click",function(){
+  if(!lastBlueprint)generate();
+  if(!appliedProfile)applyTheme(false);
+  var html=buildStandaloneSite();
+  var blob=new Blob([html],{type:"text/html"});
+  var url=URL.createObjectURL(blob);
+  var w=null;
+  try{w=window.open(url,"_blank")}catch(e){w=null}
+  if(w){
+    $("#statusLine").textContent="✓ Generated site opened in a new tab — a complete standalone page built from this blueprint: 5 scenes, "+(CATALOG[appliedProfile.cat].length)+" catalogue items, "+MOOD_LABELS[lastMood]+" grade.";
+  }else{
+    var a=document.createElement("a");a.href=url;a.download="generated-site.html";document.body.appendChild(a);a.click();a.remove();
+    $("#statusLine").textContent="Pop-up blocked — the generated site downloaded as generated-site.html instead. Open that file to walk it.";
+  }
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);
+});
+$("#moodSelect").addEventListener("change",function(){
+  generate();
+  if(appliedProfile)$("#statusLine").textContent="✓ Mood changed — the applied site was re-graded live ("+MOOD_LABELS[lastMood]+") and the blueprint updated. Every photograph on this page uses the new grade.";
+});
+$$("#presetChips button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var st=b.getAttribute("data-story");
+    if(st){
+      if(st!==currentStory){switchStory(st)}
+      else{$("#promptInput").value=b.getAttribute("data-preset");generate()}
+      return;
+    }
+    $("#promptInput").value=b.getAttribute("data-preset");
+    generate();
+    applyTheme(true);
+  });
+});
+$("#downloadBtn").addEventListener("click",function(){
+  if(!lastBlueprint)generate();
+  var blob=new Blob([JSON.stringify(lastBlueprint,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cinematic-site-blueprint.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  $("#statusLine").textContent="✓ Blueprint downloaded as cinematic-site-blueprint.json";
+});
+$("#copyBtn").addEventListener("click",function(){
+  if(!lastBlueprint)generate();
+  var txt=JSON.stringify(lastBlueprint,null,2);
+  function done(){$("#statusLine").textContent="✓ Blueprint copied to clipboard."}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}else{fallback()}
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()}
+});
+/* ---------- built-in stories: FOREST + THE RETREAT ----------
+   Both stories run on the same five shots, the same styling and the same
+   emerald-amber grade. FOREST is captured verbatim from the page as built,
+   so switching back restores it exactly; FERNHOLM is the second story. */
+var currentStory="forest";
+function capText(sel,root){var e=$(sel,root);return e?e.textContent:""}
+function capHTML(sel,root){var e=$(sel,root);return e?e.innerHTML:""}
+function setText(sel,val,root){var e=$(sel,root);if(e&&val!=null)e.textContent=val}
+function captureStory(){
+  var d={};
+  d.title=document.title;
+  d.mark=capText(".brand .mark");d.brand=capText(".brand b");d.brandSub=capText(".brand small");
+  d.nav={};["defi","nft","dao"].forEach(function(g){d.nav[g]=capText('.topnav a[data-fly="'+g+'"]')});
+  d.titles={};["entrance","defi","nft","dao","map","finale"].forEach(function(id){var el=document.getElementById(id);d.titles[id]=el?el.getAttribute("data-title"):""});
+  var en=document.getElementById("entrance");
+  d.hero={kicker:capText(".kicker",en),name:capText("h1",en),tag:capText(".lede",en),prompt:capText("[data-bind='promptEcho']",en),
+    pills:$$(".herometa .pill",en).map(function(p){return p.innerHTML}),cue:capText(".cuetxt",en)};
+  d.spots={};d.secs={};
+  ["entrance","defi","nft","dao"].forEach(function(id){
+    var sec=document.getElementById(id);
+    d.spots[id]=$$(".hotspot",sec).map(function(h){return{spot:h.getAttribute("data-spot"),desc:h.getAttribute("data-desc"),tag:capText(".tag",h)}});
+    if(id!=="entrance"){
+      d.secs[id]={kicker:capText(".kicker",sec),title:capText("h2",sec),lede:capText(".lede",sec),
+        cards:$$(".tcard",sec).map(function(c){var b=$("[data-preview]",c);return{stack:capText(".stack",c),name:capText("h3",c),desc:capText("p",c),price:capHTML(".price",c),prev:b.getAttribute("data-preview"),prevPrice:b.getAttribute("data-price"),prevDesc:b.getAttribute("data-desc")}})};
+    }
+  });
+  var mp=document.getElementById("map");
+  d.map={kicker:capText(".kicker",mp),title:capText("h2",mp),lede:capText(".lede",mp),filmB:capText(".fs-head b",mp),filmSpan:capText(".fs-head span",mp),
+    nodes:{},list:{},shots:$$(".shot",mp).map(function(s){return[capText(".meta b",s),capText(".meta span",s)]})};
+  $$(".mapnode",mp).forEach(function(n){var ts=$$("text",n);d.map.nodes[n.getAttribute("data-grove")]=[ts[0].textContent,ts[1].textContent]});
+  $$("#maplist button").forEach(function(b,i){var g=["entrance","defi","nft","dao"][i];var sp=$("span",b);d.map.list[g]=[sp.childNodes[0].textContent,capText("small",b)]});
+  d.panoLede=capText("#panorama .pano-ui .lede");
+  d.engineLede=capText("#engine .content > .lede");
+  var fn=document.getElementById("finale");
+  var ctas=$$(".content a.btn",fn);
+  d.finale={kicker:capText(".kicker",fn),title:capHTML("h2",fn),lede:capText(".lede",fn),stats:$$(".stats .pill",fn).map(function(p){return p.innerHTML}),cta1:ctas[0].textContent,cta2:ctas[1].textContent,foot:capText(".foot",fn)};
+  d.buy=$("#pvBuy").textContent;
+  return d;
+}
+var RETREAT={
+ title:"FERNHOLM — Luxury Forest Retreat · Cinematic Site Engine",
+ mark:"F",brand:"FERNHOLM",brandSub:"LUXURY FOREST RETREAT · EST. 2026",
+ nav:{defi:"THE SUITES",nft:"CANOPY SPA",dao:"FOREST TABLE"},
+ titles:{entrance:"The Arrival Pavilion",defi:"Pavilion Suites",nft:"Canopy Spa",dao:"The Forest Table",map:"Retreat Plan — Site Map",finale:"Stay in the Forest"},
+ hero:{kicker:"Luxury Forest Retreat · Live demo Nº 02",name:"FERNHOLM",
+  tag:"A luxury forest retreat of glass pavilion suites in a misty dawn forest — wake inside the trees, dine under them, and let the mist set the schedule.",
+  prompt:"“a luxury forest retreat — glass pavilion suites in a misty dawn forest, slow dawn light, forest bathing, a canopy spa and a long table under the trees”",
+  pills:["<b>6</b>&nbsp;pavilion suites in the trees","<b>3</b>&nbsp;clearings · 1 retreat plan","Sleeps 2–4 · breakfast in the pavilion","<b>5 shots</b>&nbsp;· one location · one LUT on every frame"],
+  cue:"SCROLL — THE RETREAT CONTINUES"},
+ promptRaw:"A luxury forest retreat — glass pavilion suites in a misty dawn forest, slow dawn light, forest bathing, a canopy spa and a long table under the trees",
+ spots:{
+  entrance:[
+   {spot:"Arrival Pavilion",desc:"Check in under glass: the arrival pavilion is both lobby and lookout — dawn mist on one side, the first coffee of the day on the other.",tag:"Arrival Pavilion"},
+   {spot:"Path to the Suites",desc:"A wet-stone path leads east to the pavilion suites — six glass houses spaced far enough apart that the forest stays private.",tag:"To the Suites →"},
+   {spot:"Canopy Steps",desc:"Stone steps climb from the fern floor to the canopy walkway and the treetop spa deck.",tag:"Canopy Steps"}],
+  defi:[
+   {spot:"The Soaking Tub",desc:"Every suite keeps a cedar tub on its deck — filled at dusk, steaming by the time the stars are out.",tag:"Soaking Tub"},
+   {spot:"Canopy Bridge",desc:"A glass bridge leaves the suites at canopy height and lands directly on the spa deck. No shoes required, ever.",tag:"Canopy Bridge →"}],
+  nft:[
+   {spot:"The Hanging Deck",desc:"Treatments and tea are served on the hanging deck — arrive by the walkway, leave by the slow way down.",tag:"Hanging Deck"},
+   {spot:"Descent to the Forest Table",desc:"Past the last tub the walkway spirals down through the mist to the forest floor — dinner is served in the clearing.",tag:"Down to Dinner →"}],
+  dao:[
+   {spot:"The Long Table",desc:"Twenty seats, one table, no printed menu — the chef walks the garden at dawn and dinner is decided by what is ready.",tag:"Long Table"},
+   {spot:"Survey Stone",desc:"The survey stone holds the whole retreat plan. From here every clearing is one tap away — open the retreat plan.",tag:"Survey Stone · Plan"}]},
+ secs:{
+  defi:{kicker:"Stay · Six Glass Houses",title:"Pavilion Suites",lede:"Glass pavilion suites standing in the mist — a bed inside the forest, with the dawn as the only alarm.",
+   cards:[
+    {stack:"SUITE · SLEEPS 2",name:"Glasshouse Suite",desc:"The original pavilion: wraparound glass, a cedar soaking tub on the deck and a bed facing the sunrise gap in the trees.",price:"$420<small>per night · breakfast included</small>",prev:"Glasshouse Suite",prevPrice:"$420 · per night, breakfast included",prevDesc:"Wraparound glass suite for two with a cedar soaking tub, king bed, rain shower and a private deck in the trees — 68 m² of glass and dawn."},
+    {stack:"SUITE · SLEEPS 2–3",name:"Dawn Pavilion",desc:"Closest to the arrival clearing — first light reaches this roof before any other, and the mist burns off over your terrace.",price:"$380<small>per night · breakfast included</small>",prev:"Dawn Pavilion",prevPrice:"$380 · per night, breakfast included",prevDesc:"The first pavilion on the path, built for sunrise: east-facing glass, a terrace over the fern floor and room for a third guest."},
+    {stack:"SUITE · SLEEPS 4",name:"River Pavilion",desc:"The largest house, set where the river bends — two bedrooms, a glass lounge and a deck that hangs over the water.",price:"$640<small>per night · breakfast included</small>",prev:"River Pavilion",prevPrice:"$640 · per night, breakfast included",prevDesc:"Two-bedroom glass pavilion over the river bend: glass lounge, double soaking tub and a deck that hangs above the water."}]},
+  nft:{kicker:"Wellness · At Canopy Height",title:"Canopy Spa",lede:"A spa strung through the treetops — heat, water and quiet, at the height where the birds start their day.",
+   cards:[
+    {stack:"WALKWAY · ALL GUESTS",name:"Treetop Circuit",desc:"Sauna, cold plunge and soaking tubs linked by the canopy walkway — a slow circuit above the forest floor.",price:"$45<small>per guest · full day</small>",prev:"Treetop Circuit",prevPrice:"$45 · per guest, full day",prevDesc:"The full canopy circuit: cedar sauna, cold plunge and three soaking tubs linked by the treetop walkway, dawn to dusk."},
+    {stack:"RITUAL · GUIDED",name:"Forest Bathing",desc:"A two-hour guided shinrin-yoku walk at dawn — no destination, no phones, tea waiting at the survey stone.",price:"$30<small>per guest · 2 hours</small>",prev:"Forest Bathing",prevPrice:"$30 · per guest, 2 hours",prevDesc:"Guided dawn forest bathing with a retreat host: slow walking, breath work among the ferns and tea at the survey stone."},
+    {stack:"TREATMENT · BY BOOKING",name:"Glass Treatment Room",desc:"Massage and facials in a glass room inside the trees — the forest is the wallpaper, and it changes by the hour.",price:"$85<small>per treatment · 60 min</small>",prev:"Glass Treatment Room",prevPrice:"$85 · per treatment, 60 minutes",prevDesc:"A glass treatment room in the canopy: deep-tissue massage, facials and warm-stone rituals with the forest on every side."}]},
+  dao:{kicker:"Dining · One Long Table",title:"The Forest Table",lede:"Dinner happens in the clearing — one long table, and whatever the garden and the forest offered that morning.",
+   cards:[
+    {stack:"DINNER · NIGHTLY",name:"Chef's Table in the Clearing",desc:"Seven courses cooked over open fire at the long table — mushrooms, herbs and greens gathered within a kilometre.",price:"$95<small>per guest · seven courses</small>",prev:"Chef's Table in the Clearing",prevPrice:"$95 · per guest, seven courses",prevDesc:"Seven open-fire courses at the long table in the clearing, cooked from the garden and the forest that morning. One seating, nightly."},
+    {stack:"MORNING · AT DAWN",name:"Dawn Tea & Breakfast",desc:"Tea at first light on the aerial deck, then breakfast carried to your pavilion — still warm from the kitchen path.",price:"Included<small>for suite guests</small>",prev:"Dawn Tea & Breakfast",prevPrice:"Included · for suite guests",prevDesc:"Dawn tea on the aerial deck at first light, then a full breakfast delivered to your pavilion — bread, eggs, fruit and forest honey."},
+    {stack:"EVENING · WEEKENDS",name:"Fire Circle Supper",desc:"A slower, smaller supper around the fire circle — stories, broth and whatever the baker pulled from the oven.",price:"$60<small>per guest · weekends</small>",prev:"Fire Circle Supper",prevPrice:"$60 · per guest, weekends",prevDesc:"A small supper around the fire circle: broth, fire bread and seasonal plates, cooked and eaten under the trees."}]}},
+ map:{kicker:"The Retreat Plan · Every hotspot lives here",title:"Retreat Plan",lede:"One plan for the whole retreat. Tap a pavilion on the plan — or a hotspot out in the trees — and the site flies you there through a cinematic cut.",
+  filmB:"Shot list — one location, one dawn",filmSpan:"ONE RETREAT, SHOT AT DAWN · MATCHED ANGLES · ONE EMERALD-AMBER LUT APPLIED TO EVERY FRAME",
+  nodes:{entrance:["Arrival Pavilion","Hero · start of the walk"],defi:["Pavilion Suites","6 suites · from $380"],nft:["Canopy Spa","walkway · tubs · sauna"],dao:["The Forest Table","dinner · tea · fire circle"]},
+  list:{entrance:["Arrival Pavilion","The glass dome every stay starts in"],defi:["Pavilion Suites","Six glass houses in the trees"],nft:["Canopy Spa","Treetop wellness deck"],dao:["The Forest Table","One long table in the clearing"]},
+  shots:[["SHOT 01 · DOLLY IN","Push toward the arrival pavilion as the mist lifts"],["SHOT 02 · ORBIT","Circle the suite's glass lounge, forest still behind glass"],["SHOT 03 · PAN","Track sideways along the canopy spa walkway"],["SHOT 04 · ARC DOWN","Arc from canopy light down to the forest table"],["SHOT 05 · PULL-BACK","Rise above the river — the whole retreat in one frame"]]},
+ panoLede:"Keep scrolling and the retreat slides sideways as a single photograph — pavilion, canopy, river and forest floor, stitched edge to edge.",
+ engineLede:"The Retreat above was generated from one prompt — and shot as one sequence: a moving camera, tear-apart cuts, one dawn, one grade across every frame. Type yours — the engine re-plans the site, re-themes this page live, and hands you the blueprint.",
+ finale:{kicker:"Stays · From $380 a Night",title:"Wake up<br/>inside the Forest.",lede:"Six glass pavilions, one long table, and a forest that does the entertaining. Reserve the dawn.",
+  stats:["<b>6</b>&nbsp;suites","<b>5:30</b>&nbsp;dawn tea, daily","<b>1</b>&nbsp;long table","From&nbsp;<b>$380</b>&nbsp;a night"],
+  cta1:"See the suites",cta2:"Build your own site →",foot:"FERNHOLM — A LIVE DEMO GENERATED BY THE CINEMATIC SITE ENGINE · EVERY SCENE FULL-SCREEN, EVERY TRANSITION A CUT IN ONE FILM"},
+ buy:"Reserve"
+};
+var FOREST=captureStory();
+FOREST.promptRaw="using cinematic site engine to build a web3 templates forest to sell web3 template with beautiful site and incredible parallax, smooth scrolling, cinematic image transition and many creative ideas of building new modern website in 2026 (like wellknown claude + higgles series on internet nowadays)";
+var STORIES={forest:FOREST,retreat:RETREAT};
+function applyStory(d){
+  document.title=d.title;
+  setText(".brand .mark",d.mark);setText(".brand b",d.brand);setText(".brand small",d.brandSub);
+  ["defi","nft","dao"].forEach(function(g){setText('.topnav a[data-fly="'+g+'"]',d.nav[g])});
+  ["entrance","defi","nft","dao","map","finale"].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute("data-title",d.titles[id])});
+  railBtns.forEach(function(b,i){var sc=scenes[i];if(sc)b.setAttribute("aria-label",sc.getAttribute("data-title")||sc.id)});
+  var en=document.getElementById("entrance");
+  setText(".kicker",d.hero.kicker,en);setText("h1",d.hero.name,en);setText(".lede",d.hero.tag,en);
+  setText("[data-bind='promptEcho']",d.hero.prompt,en);setText(".cuetxt",d.hero.cue,en);
+  $$(".herometa .pill",en).forEach(function(p,i){if(d.hero.pills[i]!=null)p.innerHTML=d.hero.pills[i]});
+  ["entrance","defi","nft","dao"].forEach(function(id){
+    var sec=document.getElementById(id);
+    $$(".hotspot",sec).forEach(function(h,i){var s=d.spots[id][i];if(!s)return;h.setAttribute("data-spot",s.spot);h.setAttribute("data-desc",s.desc);setText(".tag",s.tag,h)});
+    if(d.secs[id]){var S=d.secs[id];setText(".kicker",S.kicker,sec);setText("h2",S.title,sec);setText(".lede",S.lede,sec);
+      $$(".tcard",sec).forEach(function(c,i){var cd=S.cards[i];if(!cd)return;setText(".stack",cd.stack,c);setText("h3",cd.name,c);setText("p",cd.desc,c);var pr=$(".price",c);if(pr)pr.innerHTML=cd.price;var b=$("[data-preview]",c);b.setAttribute("data-preview",cd.prev);b.setAttribute("data-price",cd.prevPrice);b.setAttribute("data-desc",cd.prevDesc)});}
+  });
+  var mp=document.getElementById("map");
+  setText(".kicker",d.map.kicker,mp);setText("h2",d.map.title,mp);setText(".lede",d.map.lede,mp);
+  setText(".fs-head b",d.map.filmB,mp);setText(".fs-head span",d.map.filmSpan,mp);
+  $$(".mapnode",mp).forEach(function(n){var v=d.map.nodes[n.getAttribute("data-grove")];if(!v)return;var ts=$$("text",n);ts[0].textContent=v[0];ts[1].textContent=v[1]});
+  $$("#maplist button").forEach(function(b,i){var g=["entrance","defi","nft","dao"][i];var v=d.map.list[g];if(!v)return;var sp=$("span",b);sp.childNodes[0].textContent=v[0];setText("small",v[1],b)});
+  $$(".shot",mp).forEach(function(s,i){if(!d.map.shots[i])return;setText(".meta b",d.map.shots[i][0],s);setText(".meta span",d.map.shots[i][1],s)});
+  setText("#panorama .pano-ui .lede",d.panoLede);
+  setText("#engine .content > .lede",d.engineLede);
+  var fn=document.getElementById("finale");
+  setText(".kicker",d.finale.kicker,fn);var fh=$("h2",fn);if(fh)fh.innerHTML=d.finale.title;setText(".lede",d.finale.lede,fn);
+  $$(".stats .pill",fn).forEach(function(p,i){if(d.finale.stats[i]!=null)p.innerHTML=d.finale.stats[i]});
+  var ctas=$$(".content a.btn",fn);if(ctas[0])ctas[0].textContent=d.finale.cta1;if(ctas[1])ctas[1].textContent=d.finale.cta2;
+  setText(".foot",d.finale.foot,fn);
+  $("#pvBuy").textContent=d.buy;
+}
+function switchStory(key){
+  if(!STORIES[key]||key===currentStory)return;
+  currentStory=key;var d=STORIES[key];
+  applyStory(d);
+  /* a built-in story takes the page back: clear any engine-applied state */
+  appliedProfile=null;
+  $$(".tcard .thumb .cat").forEach(function(c){c.remove()});
+  var acb=$("#applyCheck");if(acb)acb.hidden=true;
+  $$(".spotcard").forEach(function(c){c.classList.remove("show")});
+  $$("[data-story-btn]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-story-btn")===key)});
+  $("#promptInput").value=d.promptRaw;
+  generate();
+  flyTo("entrance",d.brand);
+}
+$$("[data-story-btn]").forEach(function(b){
+  b.addEventListener("click",function(){switchStory(b.getAttribute("data-story-btn"))});
+});
+generate();
+})();
+</script>
+</body>
+</html>
