@@ -19,7 +19,7 @@
   --serif:"Marcellus",serif; --body:"Outfit",system-ui,sans-serif; --italic:"Cormorant",serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden;overflow-x:clip}
 img{display:block;max-width:none}
 button,[role="button"],select,input,textarea{font-family:var(--body)}
@@ -46,7 +46,7 @@ button{min-height:44px;cursor:pointer}
 .rail button{width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:transparent;display:grid;place-items:center;padding:0;min-height:44px}
 .rail button i{width:7px;height:7px;border-radius:50%;background:rgba(242,240,230,.4);display:block;transition:.35s}
 .rail button.on i{background:var(--accent);transform:scale(1.5);box-shadow:0 0 14px var(--accent)}
-.progressline{position:fixed;left:0;top:0;height:3px;background:var(--accent);z-index:70;width:0%}
+.progressline{position:fixed;left:0;top:0;height:3px;background:var(--accent);z-index:70;width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
 
 /* ---------- cinematic wipe ---------- */
 #wipe{position:fixed;inset:0;z-index:90;background:#04070a;pointer-events:none;opacity:0;transition:opacity .45s ease;display:grid;place-items:center}
@@ -574,8 +574,10 @@ var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelect
 var lenis=null;
 try{
   if(window.Lenis && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    lenis=new Lenis({duration:1.25,smoothWheel:true});
-    var rafL=function(t){lenis.raf(t);requestAnimationFrame(rafL)};requestAnimationFrame(rafL);
+    /* shorter glide (1.05s, was 1.25s) so the page answers the wheel sooner
+       instead of feeling delayed; Lenis is driven from the single shared
+       rAF loop below — no second loop competing with the camera rig */
+    lenis=new Lenis({duration:1.05,smoothWheel:true});
   }
 }catch(e){lenis=null}
 function scrollToEl(el){
@@ -604,6 +606,7 @@ scenes.forEach(function(sc){
   var wrap=$("[data-parallax]",sc);if(!wrap)return;
   var img=$("img",wrap);if(!img)return;
   var src=img.getAttribute("src");
+  img.decoding="async";
   /* out-of-focus foreground layer — moves against the camera for depth */
   var fg=document.createElement("div");fg.className="fg-layer";fg.style.backgroundImage="url("+src+")";
   var shade=$(".shade",sc);if(shade&&shade.nextSibling)sc.insertBefore(fg,shade.nextSibling);else sc.appendChild(fg);
@@ -627,50 +630,78 @@ scenes.forEach(function(sc){
 });
 var camToggle=$("#camToggle");
 function paintCamToggle(){if(camToggle)camToggle.textContent=camOn?"🎥 Camera moves: ON — orbit · dolly · pan · arc":"🎥 Camera moves: OFF — still frames";}
-if(camToggle){paintCamToggle();camToggle.addEventListener("click",function(){camOn=!camOn;paintCamToggle()})}
+if(camToggle){paintCamToggle();camToggle.addEventListener("click",function(){camOn=!camOn;paintCamToggle();lastY=-1})}
 
-function onScrollFrame(){
-  var y=window.scrollY||0, max=document.documentElement.scrollHeight-window.innerHeight;
-  progress.style.width=(max>0?(y/max*100):0)+"%";
-  /* camera rig: dolly / orbit / pan / arc / pull-back + tear-apart slices */
-  scenes.forEach(function(sc){
-    var layer=sc._layer;if(!layer)return;
-    var r=sc.getBoundingClientRect(),vh=window.innerHeight;
-    if(r.bottom<-260||r.top>vh+260){return}
-    var prog=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height)));
-    var c=(prog-.5), base=(r.top+r.height/2-vh/2)*0.10;
-    var tx=0,ty=base,rot=0,scale=1.14;
-    if(camOn){
-      var mode=sc.getAttribute("data-camera")||"dolly";
-      if(mode==="dolly"){scale=1.05+0.15*prog;ty=base+c*-34}
-      else if(mode==="orbit"){scale=1.17;rot=c*4.6;tx=c*-58;ty=base+c*-10}
-      else if(mode==="pan"){scale=1.17;tx=c*88}
-      else if(mode==="arc"){scale=1.15;tx=c*-46;ty=base+c*-40;rot=c*-3.1}
-      else if(mode==="pullback"){scale=1.24-0.19*prog;ty=base+c*22}
+/* ---------- scroll geometry cache ----------
+   Section positions/heights are measured once (first frame, on resize, after
+   fonts/images load, and after the engine rebuilds the page) instead of
+   calling getBoundingClientRect()/offsetHeight on every section on every
+   frame — those per-frame layout reads were the main cause of the jerky,
+   delayed scrolling on desktop. Per frame we now only read window.scrollY
+   and write compositor transforms. */
+var lastY=-1,geoDirty=true,docMax=1,sceneGeo=[],panoGeo=null;
+function refreshGeo(){
+  sceneGeo=scenes.map(function(sc){return{top:sc.offsetTop,h:sc.offsetHeight}});
+  if(panoSec)panoGeo={top:panoSec.offsetTop,h:panoSec.offsetHeight,pin:panoPin?panoPin.offsetHeight:window.innerHeight,stripW:strip?strip.offsetWidth:0};
+  docMax=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  geoDirty=false;lastY=-1;
+}
+window.addEventListener("resize",function(){geoDirty=true},{passive:true});
+window.addEventListener("load",function(){geoDirty=true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){geoDirty=true});
+
+function onScrollFrame(ts){
+  /* one shared rAF loop drives Lenis AND the camera rig — previously two
+     loops ran side by side and fought over the frame budget */
+  if(lenis)lenis.raf(ts);
+  if(geoDirty)refreshGeo();
+  var y=window.scrollY||0;
+  /* nothing moved since the last frame: write nothing, read nothing */
+  if(y!==lastY){
+    lastY=y;
+    var vh=window.innerHeight;
+    progress.style.transform="scaleX("+(docMax>0?Math.min(1,y/docMax):0)+")";
+    /* camera rig: dolly / orbit / pan / arc / pull-back + tear-apart slices */
+    scenes.forEach(function(sc,i){
+      var layer=sc._layer;if(!layer)return;
+      var g=sceneGeo[i];if(!g)return;
+      var top=g.top-y;
+      if(top+g.h<-260||top>vh+260){return}
+      var prog=Math.min(1,Math.max(0,(vh-top)/(vh+g.h)));
+      var c=(prog-.5), base=(top+g.h/2-vh/2)*0.10;
+      var tx=0,ty=base,rot=0,scale=1.14;
+      if(camOn){
+        var mode=sc.getAttribute("data-camera")||"dolly";
+        if(mode==="dolly"){scale=1.05+0.15*prog;ty=base+c*-34}
+        else if(mode==="orbit"){scale=1.17;rot=c*4.6;tx=c*-58;ty=base+c*-10}
+        else if(mode==="pan"){scale=1.17;tx=c*88}
+        else if(mode==="arc"){scale=1.15;tx=c*-46;ty=base+c*-40;rot=c*-3.1}
+        else if(mode==="pullback"){scale=1.24-0.19*prog;ty=base+c*22}
+      }
+      layer.style.transform="translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) rotate("+rot.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
+      if(sc._base)sc._base.style.transform=layer.style.transform;
+      if(sc._fg)sc._fg.style.transform="translate3d("+(tx*-0.55).toFixed(1)+"px,"+(c*-56).toFixed(1)+"px,0)";
+      if(sc._slices){
+        var t=camOn?Math.min(1,Math.max(0,(Math.abs(c)-0.30)/0.20)):0;
+        sc._slices.forEach(function(sl,j){var d=j-2;
+          sl.style.transform="translate3d("+(d*t*17).toFixed(1)+"px,"+(d*t*42).toFixed(1)+"px,0) rotate("+(d*t*1.7).toFixed(2)+"deg)"});
+      }
+    });
+    /* panorama drive — the frame is pinned by native position:sticky, which the
+       compositor moves in the same pass as the scroll itself, so it can never
+       lag a frame behind and shake the way a JS transform pin does. Only the
+       sideways strip travel is scripted, from the section's scroll progress. */
+    if(panoSec&&strip&&panoGeo){
+      var ptop=panoGeo.top-y;
+      var total=panoGeo.h-panoGeo.pin;
+      var p=total>0?Math.min(1,Math.max(0,-ptop/total)):0;
+      var dist=Math.max(0,panoGeo.stripW-window.innerWidth);
+      strip.style.transform="translate3d("+(-p*dist).toFixed(1)+"px,0,0)";
+      if(panoBar)panoBar.style.width=(p*100)+"%";
+      var inPano=ptop<=0&&(ptop+panoGeo.h)>=vh;
+      $("#vtPano").classList.toggle("on",inPano);
+      $("#vtFlow").classList.toggle("on",!inPano);
     }
-    layer.style.transform="translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) rotate("+rot.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
-    if(sc._base)sc._base.style.transform=layer.style.transform;
-    if(sc._fg)sc._fg.style.transform="translate3d("+(tx*-0.55).toFixed(1)+"px,"+(c*-56).toFixed(1)+"px,0)";
-    if(sc._slices){
-      var t=camOn?Math.min(1,Math.max(0,(Math.abs(c)-0.30)/0.20)):0;
-      sc._slices.forEach(function(sl,i){var d=i-2;
-        sl.style.transform="translate3d("+(d*t*17).toFixed(1)+"px,"+(d*t*42).toFixed(1)+"px,0) rotate("+(d*t*1.7).toFixed(2)+"deg)"});
-    }
-  });
-  /* panorama drive — the frame is pinned by native position:sticky, which the
-     compositor moves in the same pass as the scroll itself, so it can never
-     lag a frame behind and shake the way a JS transform pin does. Only the
-     sideways strip travel is scripted, from the section's scroll progress. */
-  if(panoSec&&strip){
-    var pr=panoSec.getBoundingClientRect();
-    var total=panoSec.offsetHeight-(panoPin?panoPin.offsetHeight:window.innerHeight);
-    var p=total>0?Math.min(1,Math.max(0,-pr.top/total)):0;
-    var dist=Math.max(0,strip.offsetWidth-window.innerWidth);
-    strip.style.transform="translate3d("+(-p*dist).toFixed(1)+"px,0,0)";
-    if(panoBar)panoBar.style.width=(p*100)+"%";
-    var inPano=pr.top<=0&&pr.bottom>=window.innerHeight;
-    $("#vtPano").classList.toggle("on",inPano);
-    $("#vtFlow").classList.toggle("on",!inPano);
   }
   requestAnimationFrame(onScrollFrame);
 }
@@ -1130,6 +1161,7 @@ function applyTheme(fly){
   appliedProfile=SITE_PROFILES[t.profile]||SITE_PROFILES.generic;
   if(typeof currentStory!=="undefined")currentStory="custom";
   renderSite(t);
+  geoDirty=true;
   renderApplyCheck(t);
   $$("[data-story-btn]").forEach(function(b){b.classList.remove("on")});
   $("#statusLine").textContent="✓ Applied — this page is now “"+t.name+"” ("+appliedProfile.brand+"), graded for "+MOOD_LABELS[lastMood]+". Check each scene with the list below, or open the generated site on its own.";
@@ -1183,7 +1215,7 @@ function buildStandaloneSite(){
    +"<section class='scene finale'><div class='content'><p class='kicker'>"+esc(prof.finale.kicker)+"</p><h2>"+prof.finale.title+"</h2><p class='lede'>"+esc(prof.finale.lede)+"</p></div></section>"
    +"<details class='bp'><summary>SITE BLUEPRINT · JSON — generated from: “"+esc(lastPrompt)+"”</summary><pre>"+bp+"</pre></details>"
    +"<footer>GENERATED BY THE CINEMATIC SITE ENGINE · MOOD: "+esc(MOOD_LABELS[lastMood].toUpperCase())+" · ONE LOCATION, ONE GRADE ON EVERY FRAME</footer>"
-   +"<script>var bgs=document.querySelectorAll('.bg');function f(){for(var i=0;i<bgs.length;i++){var r=bgs[i].parentElement.getBoundingClientRect();var p=(r.top+r.height/2-window.innerHeight/2)*0.08;bgs[i].style.transform='translate3d(0,'+p.toFixed(1)+'px,0) scale(1.12)'}requestAnimationFrame(f)}requestAnimationFrame(f);<\/script>"
+   +"<script>var bgs=document.querySelectorAll('.bg'),tops=[],ly=-1;function cache(){tops=[];for(var i=0;i<bgs.length;i++){var el=bgs[i].parentElement;tops.push({t:el.offsetTop,h:el.offsetHeight})}}function f(){if(window.scrollY!==ly){ly=window.scrollY;for(var i=0;i<bgs.length;i++){if(!tops[i])continue;var top=tops[i].t-ly;if(top+tops[i].h<-200||top>window.innerHeight+200)continue;var p=(top+tops[i].h/2-window.innerHeight/2)*0.08;bgs[i].style.transform='translate3d(0,'+p.toFixed(1)+'px,0) scale(1.12)'}}requestAnimationFrame(f)}window.addEventListener('resize',cache);cache();requestAnimationFrame(f);<\/script>"
    +"</body></html>";
 }
 $("#generateBtn").addEventListener("click",generate);
@@ -1365,6 +1397,7 @@ function switchStory(key){
   if(!STORIES[key]||key===currentStory)return;
   currentStory=key;var d=STORIES[key];
   applyStory(d);
+  geoDirty=true;
   /* a built-in story takes the page back: clear any engine-applied state */
   appliedProfile=null;
   $$(".tcard .thumb .cat").forEach(function(c){c.remove()});
