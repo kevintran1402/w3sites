@@ -316,7 +316,12 @@ input[type="range"]{width:100%;accent-color:var(--accent);min-height:44px}
   .scene .shade{z-index:1;background:linear-gradient(180deg,rgba(5,9,6,.5) 0%,rgba(5,9,6,0) 20%,rgba(5,9,6,.16) 58%,rgba(5,9,6,.8) 90%,var(--bg) 100%)}
   .scene .bgwrap{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);z-index:2;overflow:hidden;border-top:1px solid var(--glass-line);border-bottom:1px solid var(--glass-line);box-shadow:0 34px 90px rgba(0,0,0,.55)}
   .scene .bgwrap img{object-fit:contain}
-  .scene .slices,.scene .fg-layer{display:none}
+  .scene .fg-layer{display:none}
+  /* tear-apart slices sit exactly on the full-frame photograph: the shot
+     still assembles strip by strip on portrait screens, and once assembled
+     the complete photograph is shown, uncropped, as before */
+  .scene .slices{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);z-index:2}
+  .scene .slice img{object-fit:contain}
   .scene:has(>.bgwrap) .content{padding-top:calc(var(--frame-top) + var(--frame-h) + 30px)}
   .finale{justify-content:flex-end}
   .camlabel{top:80px;left:max(20px,6vw);right:20px}
@@ -950,7 +955,7 @@ scenes.forEach(function(sc){
   var fg=document.createElement("div");fg.className="fg-layer";fg.style.backgroundImage="url("+src+")";
   var shade=$(".shade",sc);if(shade&&shade.nextSibling)sc.insertBefore(fg,shade.nextSibling);else sc.appendChild(fg);
   sc._fg=fg;
-  if(sc.getAttribute("data-split")==="1"){
+  if(true){ /* every scene tears apart and reassembles, not just three */
     var slices=document.createElement("div");slices.className="slices";sc._slices=[];
     for(var i=0;i<5;i++){
       var sl=document.createElement("div");sl.className="slice";
@@ -959,10 +964,13 @@ scenes.forEach(function(sc){
       im.style.width="500%";im.style.marginLeft=(-i*100)+"%";
       sl.appendChild(im);slices.appendChild(sl);sc._slices.push(sl);
     }
-    /* the base photograph stays in place beneath the slices, so when the
-       shot tears apart the gaps show the photograph itself — never blank */
+    /* the base photograph stays beneath the slices but fades out as the
+       shot tears (see the scroll rig), so the gaps read as real gaps —
+       dark scene / blurred ambient — and the strips visibly reassemble
+       into the photograph. Keeping the base at full opacity here was what
+       made the assembly effect invisible in the newer builds. */
     if(wrap.nextSibling)sc.insertBefore(slices,wrap.nextSibling);else sc.appendChild(slices);
-    sc._layer=slices;sc._base=wrap;
+    sc._layer=slices;sc._base=wrap;sc._baseImg=img;
   }else{
     sc._layer=wrap;
   }
@@ -1012,11 +1020,11 @@ function onScrollFrame(ts){
       var tx=0,ty=base,rot=0,scale=1.14;
       if(camOn){
         var mode=sc.getAttribute("data-camera")||"dolly";
-        if(mode==="dolly"){scale=1.05+0.15*prog;ty=base+c*-34}
-        else if(mode==="orbit"){scale=1.17;rot=c*4.6;tx=c*-58;ty=base+c*-10}
-        else if(mode==="pan"){scale=1.17;tx=c*88}
-        else if(mode==="arc"){scale=1.15;tx=c*-46;ty=base+c*-40;rot=c*-3.1}
-        else if(mode==="pullback"){scale=1.24-0.19*prog;ty=base+c*22}
+        if(mode==="dolly"){scale=1.04+0.21*prog;ty=base+c*-40}
+        else if(mode==="orbit"){scale=1.18;rot=c*6.4;tx=c*-84;ty=base+c*-14}
+        else if(mode==="pan"){scale=1.18;tx=c*124}
+        else if(mode==="arc"){scale=1.16;tx=c*-66;ty=base+c*-48;rot=c*-4.4}
+        else if(mode==="pullback"){scale=1.29-0.25*prog;ty=base+c*26}
       }
       if(portraitMQ.matches){
         /* full-frame photo: no scale, rotation or pan may crop it — the
@@ -1030,9 +1038,17 @@ function onScrollFrame(ts){
         if(sc._fg)sc._fg.style.transform="translate3d("+(tx*-0.55).toFixed(1)+"px,"+(c*-56).toFixed(1)+"px,0)";
       }
       if(sc._slices){
-        var t=camOn?Math.min(1,Math.max(0,(Math.abs(c)-0.30)/0.20)):0;
+        /* assembly window spans most of the entry/exit travel, so the
+           strips are still flying into place while the section is on
+           screen — not already assembled before it arrives */
+        var tRaw=camOn?Math.min(1,Math.max(0,(Math.abs(c)-0.15)/0.35)):0;
+        var t=tRaw*tRaw*(3-2*tRaw);
+        if(sc._baseImg)sc._baseImg.style.opacity=(1-0.94*t).toFixed(3);
         sc._slices.forEach(function(sl,j){var d=j-2;
-          sl.style.transform="translate3d("+(d*t*17).toFixed(1)+"px,"+(d*t*42).toFixed(1)+"px,0) rotate("+(d*t*1.7).toFixed(2)+"deg)"});
+          /* centre strip lands first, outer strips last */
+          var tj=Math.min(1,Math.max(0,t*1.25-(2-Math.abs(d))*0.09));
+          tj=tj*tj*(3-2*tj);
+          sl.style.transform="translate3d("+(d*tj*26).toFixed(1)+"px,"+(d*tj*66).toFixed(1)+"px,0) rotate("+(d*tj*2.4).toFixed(2)+"deg) scale("+(1+tj*0.02).toFixed(3)+")"});
       }
     });
     /* panorama drive — the frame is pinned by native position:sticky, which the
@@ -1058,7 +1074,7 @@ requestAnimationFrame(onScrollFrame);
 /* reveals + active scene */
 var io=new IntersectionObserver(function(es){
   es.forEach(function(e){if(e.isIntersecting){var rs=$$(".reveal",e.target);if(!hasGsap||reducedMotion)rs.forEach(function(r){r.classList.add("in")});motionIn(rs);e.target.classList.add("inview")}});
-},{threshold:.18});
+},{threshold:.1});
 scenes.forEach(function(sc){io.observe(sc)});
 var ioActive=new IntersectionObserver(function(es){
   es.forEach(function(e){
@@ -1400,7 +1416,7 @@ function generate(){
     site:{name:theme.name,tagline:theme.tag,brand:prof.brand,accent:themeAccent(theme),accentSoft:themeAccent2(theme),
       layout:"Full-screen image-led scenes, one seamless vertical flow",
       panorama:"Continuous horizontal panorama, no visible divisions — the frame is pinned by the browser's native sticky positioning (never a JavaScript transform pin, so it cannot lag a frame behind the scroll or shake), the photographs overlap with cross-fade blend zones instead of hard joins, and the frame fades into the page background at its top and bottom edges",
-      transitions:"Tear-apart cuts — the base photograph stays visible beneath the slices as the shot splits into slices, flies apart and reassembles as the next scene, so no frame is ever blank; cinematic wipe for map flights",
+      transitions:"Tear-apart cuts in every scene — the shot splits into five strips that fly apart and reassemble as the next scene arrives; the base photograph fades out while the strips are separated so the assembly reads clearly, and returns as they land; cinematic wipe for map flights",
       camera:"Realtime scroll-driven camera in every scene — orbit, dolly, pan, arc, pull-back — with foreground and background depth layers moving at different rates",
       responsive:"Desktop parallax and effects preserved intact on mobile"},
     scenes:theme.scenes.map(function(s,i){return{id:"scene-"+(i+1),title:s[0],role:s[1],image:s[2],camera:CAMS[i],layout:"100svh · moving-camera background · tear-apart cut to next scene · hotspot linked to site map · portrait screens show the whole photograph full-width over a blurred ambient copy of itself, never a cropped slice"}}),
@@ -1594,6 +1610,7 @@ function buildStandaloneSite(){
    +"header nav a{color:rgba(242,240,230,.75);text-decoration:none;font-size:11.5px;letter-spacing:.12em;padding:9px 10px}"
    +".scene{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}"
    +".bg{position:absolute;inset:-10% 0;will-change:transform}.bg img{width:100%;height:100%;object-fit:cover;filter:"+grade+"}"
+   +".slices{position:absolute;inset:-10% 0;will-change:transform}.slice{position:absolute;top:0;height:100%;overflow:hidden;will-change:transform}.slice img{height:100%;object-fit:cover;max-width:none;filter:"+grade+"}"
    +".shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,6,.38),rgba(5,9,6,0) 28%,rgba(5,9,6,0) 46%,rgba(5,9,6,.68) 84%,#070d08)}"
    +".content{position:relative;z-index:2;padding:110px 6vw 64px;max-width:1240px;width:100%;margin:0 auto}"
    +".kicker{font-size:11px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase;margin:0 0 12px;font-weight:700}"
@@ -1615,6 +1632,7 @@ function buildStandaloneSite(){
    +".bg{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);overflow:hidden;border-top:1px solid rgba(242,240,230,.16);border-bottom:1px solid rgba(242,240,230,.16);box-shadow:0 34px 90px rgba(0,0,0,.55)}"
    +".bg{z-index:1}.bg img{object-fit:contain}.scene::before{content:'';position:absolute;inset:-48px;background-image:var(--img);background-size:cover;background-position:center;filter:blur(30px) brightness(.52) saturate(1.18);transform:scale(1.16)}"
    +".scene:has(>.bg) .content{padding-top:calc(var(--frame-top) + var(--frame-h) + 30px)}"
+   +".slices{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);z-index:2}.slice img{object-fit:contain}"
    +".card .thumb{height:auto;aspect-ratio:16/9;background:#08100a}.card .thumb img{object-fit:contain}}";
   var nav=t.scenes.map(function(s,i){return "<a href='#s"+(i+1)+"'>"+esc(s[0].toUpperCase())+"</a>"}).join("");
   var scenesHtml=t.scenes.map(function(s,i){
@@ -1634,7 +1652,27 @@ function buildStandaloneSite(){
    +"<section class='scene finale'><div class='content'><p class='kicker'>"+esc(prof.finale.kicker)+"</p><h2>"+prof.finale.title+"</h2><p class='lede'>"+esc(prof.finale.lede)+"</p></div></section>"
    +"<details class='bp'><summary>SITE BLUEPRINT · JSON — generated from: “"+esc(lastPrompt)+"”</summary><pre>"+bp+"</pre></details>"
    +"<footer>GENERATED BY THE CINEMATIC SITE ENGINE · MOOD: "+esc(MOOD_LABELS[lastMood].toUpperCase())+" · ONE LOCATION, ONE GRADE ON EVERY FRAME</footer>"
-   +"<script>var bgs=document.querySelectorAll('.bg'),tops=[],ly=-1;function cache(){tops=[];for(var i=0;i<bgs.length;i++){var el=bgs[i].parentElement;tops.push({t:el.offsetTop,h:el.offsetHeight})}}function f(){if(window.scrollY!==ly){ly=window.scrollY;for(var i=0;i<bgs.length;i++){if(!tops[i])continue;var top=tops[i].t-ly;if(top+tops[i].h<-200||top>window.innerHeight+200)continue;var p=(top+tops[i].h/2-window.innerHeight/2)*0.08;bgs[i].style.transform=window.matchMedia('(max-aspect-ratio: 4/5)').matches?'none':'translate3d(0,'+p.toFixed(1)+'px,0) scale(1.12)'}}requestAnimationFrame(f)}window.addEventListener('resize',cache);cache();requestAnimationFrame(f);<\/script>"
+   +"<script>var CAMS=['dolly','orbit','pan','arc','pullback'],scenes=[];"
+   +"document.querySelectorAll('.bg').forEach(function(bg,i){var sec=bg.parentElement,img=bg.querySelector('img'),src=img.getAttribute('src');"
+   +"var slices=document.createElement('div');slices.className='slices';var strips=[];"
+   +"for(var j=0;j<5;j++){var sl=document.createElement('div');sl.className='slice';sl.style.left=(j*20)+'%';sl.style.width='20.15%';"
+   +"var im=document.createElement('img');im.src=src;im.alt='';im.style.width='500%';im.style.marginLeft=(-j*100)+'%';"
+   +"sl.appendChild(im);slices.appendChild(sl);strips.push(sl)}"
+   +"sec.insertBefore(slices,bg.nextSibling);scenes.push({sec:sec,bg:bg,img:img,slices:slices,strips:strips,cam:CAMS[i%CAMS.length]})});"
+   +"var tops=[],ly=-1;function cache(){tops=scenes.map(function(o){return{t:o.sec.offsetTop,h:o.sec.offsetHeight}})}"
+   +"function f(){if(window.scrollY!==ly){ly=window.scrollY;var vh=window.innerHeight,portrait=window.matchMedia('(max-aspect-ratio: 4/5)').matches;"
+   +"scenes.forEach(function(o,i){if(!tops[i])return;var top=tops[i].t-ly,h=tops[i].h;if(top+h<-260||top>vh+260)return;"
+   +"var prog=Math.min(1,Math.max(0,(vh-top)/(vh+h))),c=prog-.5,base=(top+h/2-vh/2)*0.10,tx=0,ty=base,rot=0,scale=1.14;"
+   +"if(o.cam==='dolly'){scale=1.04+0.21*prog;ty=base+c*-40}else if(o.cam==='orbit'){scale=1.18;rot=c*6.4;tx=c*-84;ty=base+c*-14}"
+   +"else if(o.cam==='pan'){scale=1.18;tx=c*124}else if(o.cam==='arc'){scale=1.16;tx=c*-66;ty=base+c*-48;rot=c*-4.4}"
+   +"else{scale=1.29-0.25*prog;ty=base+c*26}"
+   +"var tr=portrait?'none':'translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';"
+   +"o.slices.style.transform=tr;o.bg.style.transform=tr;"
+   +"var tRaw=Math.min(1,Math.max(0,(Math.abs(c)-0.15)/0.35)),t=tRaw*tRaw*(3-2*tRaw);"
+   +"o.img.style.opacity=(1-0.94*t).toFixed(3);"
+   +"o.strips.forEach(function(sl,j){var d=j-2,tj=Math.min(1,Math.max(0,t*1.25-(2-Math.abs(d))*0.09));tj=tj*tj*(3-2*tj);"
+   +"sl.style.transform='translate3d('+(d*tj*26).toFixed(1)+'px,'+(d*tj*66).toFixed(1)+'px,0) rotate('+(d*tj*2.4).toFixed(2)+'deg) scale('+(1+tj*0.02).toFixed(3)+')'})})}"
+   +"requestAnimationFrame(f)}window.addEventListener('resize',cache);cache();requestAnimationFrame(f);<\/script>"
    +"</body></html>";
 }
 $("#generateBtn").addEventListener("click",generate);
