@@ -207,6 +207,64 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
 #preview .pcontent{position:absolute;z-index:2;left:6vw;right:6vw;bottom:64px;max-width:680px}
 #preview .pclose{position:absolute;z-index:3;top:20px;right:20px;width:52px;height:52px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);font-size:19px;min-height:52px}
 
+/* ---------- motion toolkit lab ---------- */
+.toolkit-scene{background:radial-gradient(1100px 520px at 18% 0%,rgba(157,192,139,.14),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg))}
+.toolkit-scene .content{padding-top:96px}
+.labgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px;align-items:start}
+.labcard{border:1px solid var(--glass-line);background:rgba(7,13,8,.68);backdrop-filter:blur(16px);border-radius:22px;padding:22px;min-width:0}
+.labcard[hidden]{display:none}
+.labcard h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 6px}
+.labcard .hint{font-size:13px;color:var(--ink-dim);line-height:1.55;margin:0 0 14px}
+.labcard label{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--accent);margin:14px 0 7px}
+.labcard select{width:100%;background:rgba(242,240,230,.06);border:1px solid var(--glass-line);border-radius:12px;color:var(--ink);padding:12px 14px;font-size:14px;min-height:48px}
+.labcard select option{color:#111}
+.labrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.labrow .btn.on{background:var(--accent);border-color:var(--accent);color:#171c10}
+input[type="range"]{width:100%;accent-color:var(--accent);min-height:44px}
+.telemetry{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.7;color:#cfe3c2;background:rgba(0,0,0,.42);border:1px solid var(--glass-line);border-radius:12px;padding:12px 14px;margin-top:14px;white-space:pre-wrap;word-break:break-word}
+.xstage{perspective:900px;border:1px solid var(--glass-line);border-radius:16px;background:linear-gradient(180deg,rgba(242,240,230,.05),rgba(0,0,0,.28));overflow:hidden}
+.xstage svg{width:100%;height:auto;display:block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.xlayer{cursor:pointer;transition:opacity .25s}
+.xlayer polygon{stroke:rgba(242,240,230,.55);stroke-width:1.2}
+.xlayer text{fill:var(--ink);font-family:var(--body);font-size:13px;letter-spacing:.08em;font-weight:600}
+.xlayer .xsub{fill:var(--ink-faint);font-size:10.5px;font-weight:400;letter-spacing:.04em}
+.xlayer:hover polygon,.xlayer.lit polygon{stroke:var(--accent);stroke-width:2.2}
+.xlayer.dim{opacity:.38}
+.tiltstage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--glass-line);aspect-ratio:16/10;background:#000;--focus:50%}
+.tiltstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--grade) saturate(1.25)}
+.tiltstage .tiltblur{filter:var(--grade) blur(7px) saturate(1.35) brightness(.92);transform:scale(1.06)}
+.tiltstage .tb-top{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(var(--focus) - 24%),transparent calc(var(--focus) - 4%));mask-image:linear-gradient(180deg,#000 0,#000 calc(var(--focus) - 24%),transparent calc(var(--focus) - 4%))}
+.tiltstage .tb-bot{-webkit-mask-image:linear-gradient(180deg,transparent calc(var(--focus) + 4%),#000 calc(var(--focus) + 24%),#000 100%);mask-image:linear-gradient(180deg,transparent calc(var(--focus) + 4%),#000 calc(var(--focus) + 24%),#000 100%)}
+.tiltstage .focusband{position:absolute;left:0;right:0;top:calc(var(--focus) - 13%);height:26%;border-top:1px dashed rgba(232,179,75,.75);border-bottom:1px dashed rgba(232,179,75,.75);pointer-events:none}
+.simstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.simstats span{border:1px solid var(--glass-line);border-radius:12px;padding:10px 13px;font-size:12px;color:var(--ink-dim);background:rgba(242,240,230,.04)}
+.simstats b{color:var(--ink);font-size:16px;display:block}
+.diagramstage{border:1px solid var(--glass-line);border-radius:16px;background:rgba(242,240,230,.035);padding:10px;overflow:hidden}
+.diagramstage svg{width:100%;height:auto;display:block}
+.diagramstage text{fill:var(--ink);font-family:var(--body);font-size:13px}
+[data-diagram-pane][hidden]{display:none}
+.diagramstage .dsub{fill:var(--ink-faint);font-size:11px}
+.diagramstage .dbox{fill:rgba(157,192,139,.13);stroke:var(--accent2);stroke-width:1.6}
+.diagramstage .dline{stroke:var(--accent);stroke-width:2;fill:none}
+.diagramstage.hand .dbox{stroke-dasharray:7 4;stroke-linecap:round}
+.diagramstage.hand .dline{stroke-dasharray:6 4;stroke-linecap:round}
+.diagramstage.hand text{font-family:var(--italic);font-style:italic;font-size:15px}
+.diagramstage.line .dbox{fill:none;stroke:var(--ink-dim);stroke-width:1.1}
+.diagramstage.line .dline{stroke:var(--ink-dim);stroke-width:1.1}
+.anima-explain{font-size:13.5px;line-height:1.6;color:var(--ink-dim);border:1px solid var(--glass-line);border-radius:14px;padding:14px;background:rgba(242,240,230,.04);margin-top:14px;min-height:74px}
+.anima-explain b{color:var(--ink)}
+.source-note{font-size:11.5px;color:var(--ink-faint);line-height:1.5;margin-top:10px}
+.modulechips button.on{border-color:var(--accent);color:#171c10;background:var(--accent);font-weight:700}
+.shotedit{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.shotrow{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:center;border:1px solid var(--glass-line);border-radius:12px;padding:9px;background:rgba(242,240,230,.04)}
+.shotrow b{font-size:11px;letter-spacing:.14em;color:var(--accent)}
+.shotrow span{font-size:12.5px;color:var(--ink-dim);min-width:0}
+.shotrow select{background:rgba(242,240,230,.06);border:1px solid var(--glass-line);border-radius:9px;color:var(--ink);padding:9px;font-size:12.5px;min-height:44px;width:100%}
+.shotrow select option{color:#111}
+@media (max-width:1180px){.topnav a:not(.keep){display:none}}
+@media (max-width:900px){.labgrid{grid-template-columns:1fr}.shotrow{grid-template-columns:44px 1fr}.shotrow>span:last-child{grid-column:2}}
+#wipe .wlabel span{display:inline-block}
+
 /* finale */
 .finale{align-items:center;text-align:center;justify-content:center}
 .finale .content{padding-top:64px}
@@ -239,6 +297,54 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
   #preview .pcontent{left:20px;right:20px;bottom:40px}
   .pano-tag{display:none}
 }
+/* ---------- portrait screens: the whole photograph, never a cropped slice ----------
+   Every scene photograph is landscape (3:2 to 21:9). Covering a tall portrait
+   viewport with one keeps only the middle ~25-30% of the frame — the house,
+   the room, the shoreline are cut off. So on portrait screens the sharp
+   photograph is shown complete at the full width of the screen (contain, no
+   camera scale/rotation), and the rest of the scene is filled by a blurred,
+   darkened ambient copy of the same photograph, so the frame still melts
+   into the page instead of sitting in a black letterbox. Desktop and
+   landscape layouts are untouched. */
+.ambient{display:none}
+#pvAmbient{display:none}
+@media (max-aspect-ratio:4/5){
+  .scene,#panorama,#preview{--frame-top:118px;--frame-h:min(66.667vw,44svh)}
+  .scene{min-height:100svh}
+  #entrance{min-height:100svh}
+  .ambient{display:block;position:absolute;inset:-48px;z-index:0;pointer-events:none;background-size:cover;background-position:center;filter:blur(30px) brightness(.52) saturate(1.18);transform:scale(1.16);will-change:transform}
+  .scene .shade{z-index:1;background:linear-gradient(180deg,rgba(5,9,6,.5) 0%,rgba(5,9,6,0) 20%,rgba(5,9,6,.16) 58%,rgba(5,9,6,.8) 90%,var(--bg) 100%)}
+  .scene .bgwrap{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);z-index:2;overflow:hidden;border-top:1px solid var(--glass-line);border-bottom:1px solid var(--glass-line);box-shadow:0 34px 90px rgba(0,0,0,.55)}
+  .scene .bgwrap img{object-fit:contain}
+  .scene .slices,.scene .fg-layer{display:none}
+  .scene:has(>.bgwrap) .content{padding-top:calc(var(--frame-top) + var(--frame-h) + 30px)}
+  .finale{justify-content:flex-end}
+  .camlabel{top:80px;left:max(20px,6vw);right:20px}
+  /* hotspots are placed by JS onto the exact rendered photo rect (--img-*) */
+  .scene .hotspot,.scene .hotspot.h1,.scene .hotspot.h2,.scene .hotspot.h3,
+  #entrance .hotspot.h1,#entrance .hotspot.h2,#entrance .hotspot.h3{
+    left:calc(var(--img-x,0px) + var(--img-w,100vw)*var(--hx,.5))!important;
+    top:calc(var(--img-y,var(--frame-top)) + var(--img-h,var(--frame-h))*var(--hy,.5))!important}
+  .spotcard{top:calc(var(--frame-top) + var(--frame-h) + 16px);bottom:auto;left:16px;right:16px;width:auto}
+  /* panorama: the strip travels at photo height, each frame complete */
+  #panorama{height:300svh}
+  #panorama .strip{top:var(--frame-top);height:var(--frame-h);box-shadow:0 34px 90px rgba(0,0,0,.55)}
+  #panorama .strip img{object-fit:contain}
+  .pano-tag{display:block;top:calc(var(--frame-top) + var(--frame-h) + 36px);right:auto;left:20px;text-align:left}
+  .pano-ui{left:20px;right:20px;bottom:auto;top:calc(var(--frame-top) + var(--frame-h) + 176px);max-width:none}
+  /* preview overlay: same full-frame treatment */
+  #pvAmbient{display:block;position:absolute;inset:-48px;width:calc(100% + 96px);height:calc(100% + 96px);object-fit:cover;filter:blur(30px) brightness(.52) saturate(1.18);transform:scale(1.16)}
+  #preview .pbg img#pvImg{position:absolute;top:var(--frame-top);left:0;width:100%;height:var(--frame-h);object-fit:contain;transform:none;box-shadow:0 34px 90px rgba(0,0,0,.55)}
+  #preview.in .pbg img#pvImg{transform:none}
+  #preview .pshade{background:linear-gradient(180deg,rgba(4,7,6,.45),rgba(4,7,6,0) 24%,rgba(4,7,6,.55) 72%,rgba(4,7,6,.92))}
+  #preview .pcontent{bottom:40px}
+  /* thumbnails and shot frames: complete photos, not letterbox strips */
+  .tcard .thumb{height:auto;aspect-ratio:16/9;background:#08100a}
+  .tcard .thumb img,.tcard:hover .thumb img{object-fit:contain;transform:none}
+  .shot img{height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+  .gsec img{width:112px;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+  .tiltstage img{object-fit:contain}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .reveal.in{animation:none}
@@ -257,6 +363,7 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
     <a href="#dao" data-fly="dao">UNDERSTORY</a>
     <a href="#map" data-fly="map" class="keep">SITE MAP</a>
     <a href="#engine" data-fly="engine" class="keep">ENGINE</a>
+    <a href="#toolkit" data-fly="toolkit">TOOLKIT</a>
   </nav>
   <div class="viewtoggle" role="group" aria-label="View mode">
     <button id="vtFlow" class="on" type="button">FLOW ↓</button>
@@ -496,6 +603,18 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
           <button type="button" id="camToggle">🎥 Camera moves: ON — orbit · dolly · pan · arc</button>
         </div>
         <p class="hint" style="margin-top:12px">With the rig on, scrolling drives a virtual camera in every scene — and at each cut, the shot tears into slices that fly apart and reassemble as the next scene. Every generated site is planned as one sequence: one location, matched angles, one key-light direction, one grade, shot after shot.</p>
+        <label>MOTION TOOLKIT MODULES · TAP TO TOGGLE</label>
+        <div class="chips modulechips" id="moduleChips">
+          <button type="button" data-module="gsap" aria-pressed="true">GSAP motion · power3.out</button>
+          <button type="button" data-module="teardown" aria-pressed="true">Exploded teardown</button>
+          <button type="button" data-module="tiltshift" aria-pressed="true">Tilt-shift miniature</button>
+          <button type="button" data-module="diagrams" aria-pressed="true">2.5D diagrams</button>
+          <button type="button" data-module="shotcraft" aria-pressed="true">Shotcraft shot list</button>
+          <button type="button" data-module="hyperframes" aria-pressed="true">HyperFrames MP4 export</button>
+          <button type="button" data-module="blender" aria-pressed="true">Blender MCP 3D</button>
+          <button type="button" data-module="anima" aria-pressed="true">Anima science figures</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Every module lands in the blueprint and in the Toolkit Lab below the engine. GSAP is the house motion standard: timelines, <b>power3.out</b> ease, stagger <b>0.12</b> — never linear robot motion.</p>
         <div class="genrow">
           <button class="btn solid" type="button" id="generateBtn">✦ Generate my site</button>
           <button class="btn" type="button" id="applyBtn">Apply to this page</button>
@@ -512,13 +631,174 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
         <h3>2 · Your site blueprint</h3>
         <p class="hint">Scenes, hotspots and the map — generated in your browser. Download it or copy it; the live page above re-themes the moment you apply it.</p>
         <div class="gen-sections" id="genSections"></div>
+        <label>SHOTCRAFT SHOT LIST · EDIT EACH SHOT</label>
+        <div class="shotedit" id="shotEditor"></div>
         <label>SITE BLUEPRINT · JSON</label>
         <pre id="blueprint">{ Press “Generate my site” — your blueprint appears here. }</pre>
         <div class="genrow">
           <button class="btn" type="button" id="downloadBtn">↓ Download blueprint</button>
           <button class="btn" type="button" id="copyBtn">Copy blueprint</button>
+          <button class="btn solid" type="button" id="renderReelBtn">▶ Render MP4 reel</button>
+          <button class="btn" type="button" id="blenderBtn">Copy Blender MCP brief</button>
         </div>
+        <p class="hint" style="margin-top:12px">HyperFrames path: the same HTML animation renders to a vertical reel in your browser (MP4 where the browser supports it, WebM otherwise) — ready for ads and social. Blender MCP path: when a brief needs a true 3D subject, copy the scene brief and let Blender MCP build it instead of faking 3D with photos.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07B · MOTION TOOLKIT LAB ============ -->
+<section class="scene toolkit-scene" id="toolkit" data-scene="toolkit" data-title="Motion Toolkit Lab">
+  <div class="content">
+    <p class="kicker reveal">Motion Toolkit · New engine modules</p>
+    <h2 class="reveal d1">Teardown, miniature,<br/>diagram, figure.</h2>
+    <p class="lede reveal d2">Four working modules from the toolkit, live on this page. Toggle them in the engine panel above — the blueprint and this lab update together. All motion runs on GSAP timelines: power3.out, stagger 0.12.</p>
+    <div class="labgrid reveal d3">
+
+      <article class="labcard" data-module-card="teardown">
+        <h3>Exploded-view teardown</h3>
+        <p class="hint">Any product, machine or room as separated 3D layers — disassemble, reassemble, rotate, hover for telemetry. Teardown + Anatomy + Machine style.</p>
+        <label for="xSubject">SUBJECT</label>
+        <select id="xSubject">
+          <option value="room">Room — glass pavilion suite</option>
+          <option value="machine">Machine — turbine unit</option>
+          <option value="product">Product — handheld device</option>
+        </select>
+        <div class="xstage" style="margin-top:14px">
+          <svg id="xSvg" viewBox="0 0 520 360" role="img" aria-label="Exploded isometric layers of the selected subject">
+            <g class="xlayer" data-layer="0" tabindex="0"><polygon points="260,28 420,96 260,164 100,96" fill="rgba(232,179,75,.34)"/><polygon points="100,96 260,164 260,182 100,114" fill="rgba(232,179,75,.16)"/><polygon points="420,96 260,164 260,182 420,114" fill="rgba(232,179,75,.24)"/><text x="424" y="92" data-xname>Roof canopy</text><text class="xsub" x="424" y="108" data-xsub>layer 01</text></g>
+            <g class="xlayer" data-layer="1" tabindex="0"><polygon points="260,84 396,142 260,200 124,142" fill="rgba(157,192,139,.30)"/><polygon points="124,142 260,200 260,218 124,160" fill="rgba(157,192,139,.14)"/><polygon points="396,142 260,200 260,218 396,160" fill="rgba(157,192,139,.22)"/><text x="400" y="140" data-xname>Glass walls</text><text class="xsub" x="400" y="156" data-xsub>layer 02</text></g>
+            <g class="xlayer" data-layer="2" tabindex="0"><polygon points="260,140 372,188 260,236 148,188" fill="rgba(242,240,230,.22)"/><polygon points="148,188 260,236 260,252 148,204" fill="rgba(242,240,230,.10)"/><polygon points="372,188 260,236 260,252 372,204" fill="rgba(242,240,230,.16)"/><text x="376" y="188" data-xname>Floor deck</text><text class="xsub" x="376" y="204" data-xsub>layer 03</text></g>
+            <g class="xlayer" data-layer="3" tabindex="0"><polygon points="260,196 348,234 260,272 172,234" fill="rgba(127,196,181,.26)"/><polygon points="172,234 260,272 260,288 172,250" fill="rgba(127,196,181,.12)"/><polygon points="348,234 260,272 260,288 348,250" fill="rgba(127,196,181,.18)"/><text x="352" y="234" data-xname>Foundation</text><text class="xsub" x="352" y="250" data-xsub>layer 04</text></g>
+          </svg>
+        </div>
+        <label for="xExplode">EXPLODE · <span id="xExplodeVal">0%</span></label>
+        <input type="range" id="xExplode" min="0" max="100" value="0" aria-label="Explode amount percent" />
+        <label for="xRotate">ROTATE · <span id="xRotateVal">0°</span> (telemetry range ±32°)</label>
+        <input type="range" id="xRotate" min="-32" max="32" value="0" aria-label="Rotate degrees" />
+        <div class="labrow">
+          <button class="btn solid" type="button" id="xToggle">Explode layers</button>
+          <button class="btn" type="button" id="xReset">Reset view</button>
+        </div>
+        <div class="telemetry" id="xTelemetry">HOVER a layer · POSITION — · ANGLE 0° · STATE assembled</div>
+      </article>
+
+      <article class="labcard" data-module-card="tiltshift">
+        <h3>Tilt-shift miniature</h3>
+        <p class="hint">Factory Scale style: factories, production lines and districts as miniature dioramas with a live simulation feel. Drag the focus band.</p>
+        <div class="labrow" style="margin-top:0" role="group" aria-label="Miniature scene">
+          <button class="btn on" type="button" data-tilt="factory">Factory site</button>
+          <button class="btn" type="button" data-tilt="line">Production line</button>
+          <button class="btn" type="button" data-tilt="district">District</button>
+        </div>
+        <div class="tiltstage" id="tiltStage" style="margin-top:14px">
+          <img data-tilt-img src="assets/img-03.webp" alt="Tilt-shift miniature view of the site from above" />
+          <img class="tiltblur tb-top" data-tilt-img src="assets/img-03.webp" alt="" />
+          <img class="tiltblur tb-bot" data-tilt-img src="assets/img-03.webp" alt="" />
+          <div class="focusband"></div>
+        </div>
+        <label for="tiltFocus">FOCUS BAND · <span id="tiltFocusVal">50%</span></label>
+        <input type="range" id="tiltFocus" min="18" max="82" value="50" aria-label="Tilt-shift focus band position percent" />
+        <div class="simstats">
+          <span>THROUGHPUT<b id="simThrough">—</b></span>
+          <span>QUEUE<b id="simQueue">—</b></span>
+          <span>SIM CLOCK<b id="simClock">00:00</b></span>
+        </div>
+        <div class="labrow">
+          <button class="btn solid" type="button" id="simToggle">▶ Run simulation</button>
+          <span class="hint" style="margin:0" id="tiltCaption">Aerial site diorama — the current story, miniaturised.</span>
+        </div>
+      </article>
+
+      <article class="labcard" data-module-card="diagrams">
+        <h3>2.5D hand-drawn diagrams</h3>
+        <p class="hint">Process, flow, comic-strip, timeline and Sankey in hand-drawn 2.5D or clean line style — TinyCharts + SeeCode style, implemented in-engine with no repo dependency.</p>
+        <div class="labrow" style="margin-top:0" role="group" aria-label="Diagram type">
+          <button class="btn on" type="button" data-diagram="process">Process</button>
+          <button class="btn" type="button" data-diagram="comic">Comic strip</button>
+          <button class="btn" type="button" data-diagram="timeline">Timeline</button>
+          <button class="btn" type="button" data-diagram="sankey">Sankey</button>
+        </div>
+        <div class="labrow" role="group" aria-label="Diagram style">
+          <button class="btn on" type="button" data-dstyle="hand">Hand-drawn 2.5D</button>
+          <button class="btn" type="button" data-dstyle="line">Clean line</button>
+        </div>
+        <div class="diagramstage hand" id="diagramStage" style="margin-top:14px">
+          <svg viewBox="0 0 640 300" role="img" aria-label="Switchable 2.5D diagram">
+            <g data-diagram-pane="process">
+              <rect class="dbox" x="24" y="104" width="128" height="84" rx="14"/><text x="44" y="140">Idea prompt</text><text class="dsub" x="44" y="162">one sentence</text>
+              <path class="dline" d="M152 146 H196"/><path class="dline" d="M186 136 L198 146 L186 156"/>
+              <rect class="dbox" x="200" y="104" width="128" height="84" rx="14"/><text x="222" y="140">Blueprint</text><text class="dsub" x="222" y="162">scenes + shots</text>
+              <path class="dline" d="M328 146 H372"/><path class="dline" d="M362 136 L374 146 L362 156"/>
+              <rect class="dbox" x="376" y="104" width="112" height="84" rx="14"/><text x="398" y="140">Scenes</text><text class="dsub" x="398" y="162">GSAP motion</text>
+              <path class="dline" d="M488 146 H528"/><path class="dline" d="M518 136 L530 146 L518 156"/>
+              <rect class="dbox" x="532" y="74" width="92" height="58" rx="12"/><text x="550" y="108">Site</text>
+              <rect class="dbox" x="532" y="164" width="92" height="58" rx="12"/><text x="550" y="198">MP4 reel</text>
+              <path class="dline" d="M488 146 C510 146 510 103 532 103"/><path class="dline" d="M488 146 C510 146 510 193 532 193"/>
+            </g>
+            <g data-diagram-pane="comic" hidden>
+              <rect class="dbox" x="24" y="42" width="184" height="200" rx="10"/><circle class="dbox" cx="160" cy="92" r="24"/><path class="dline" d="M44 222 L104 142 L150 196 L184 158 L196 222"/>
+              <text x="44" y="272">1 · The place</text>
+              <rect class="dbox" x="228" y="42" width="184" height="200" rx="10"/><rect class="dbox" x="292" y="110" width="56" height="92" rx="8"/><path class="dline" d="M282 110 L320 72 L358 110"/>
+              <text x="248" y="272">2 · The subject</text>
+              <rect class="dbox" x="432" y="42" width="184" height="200" rx="10"/><path class="dline" d="M462 202 C500 120 548 120 586 202"/><circle class="dbox" cx="524" cy="96" r="20"/>
+              <text x="452" y="272">3 · The reveal</text>
+            </g>
+            <g data-diagram-pane="timeline" hidden>
+              <path class="dline" d="M40 160 H600"/>
+              <circle class="dbox" cx="90" cy="160" r="13"/><text x="52" y="116">Prompt</text><text class="dsub" x="58" y="202">minute 0</text>
+              <circle class="dbox" cx="240" cy="160" r="13"/><text x="196" y="116">Blueprint</text><text class="dsub" x="214" y="202">shots 01–05</text>
+              <circle class="dbox" cx="390" cy="160" r="13"/><text x="356" y="116">Apply</text><text class="dsub" x="348" y="202">live re-theme</text>
+              <circle class="dbox" cx="540" cy="160" r="13"/><text x="492" y="116">Export</text><text class="dsub" x="492" y="202">site + MP4</text>
+            </g>
+            <g data-diagram-pane="sankey" hidden>
+              <rect class="dbox" x="30" y="96" width="26" height="108"/><text x="24" y="82">Prompt</text>
+              <path d="M56 104 C190 104 220 62 330 62 L330 104 C220 104 190 146 56 146 Z" fill="rgba(232,179,75,.35)"/>
+              <path d="M56 154 C190 154 220 196 330 196 L330 238 C220 238 190 196 56 196 Z" fill="rgba(157,192,139,.35)"/>
+              <rect class="dbox" x="330" y="62" width="26" height="42"/><text x="366" y="90">Web site</text>
+              <rect class="dbox" x="330" y="196" width="26" height="42"/><text x="366" y="224">MP4 reel</text>
+              <path d="M356 72 C450 72 470 128 540 128 L540 158 C470 158 450 96 356 96 Z" fill="rgba(232,179,75,.22)"/>
+              <path d="M356 208 C450 208 470 164 540 164 L540 190 C470 190 450 232 356 232 Z" fill="rgba(157,192,139,.22)"/>
+              <rect class="dbox" x="540" y="128" width="26" height="62"/><text x="500" y="116">Audience</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <article class="labcard" data-module-card="anima">
+        <h3>Interactive science figure</h3>
+        <p class="hint">Anima style: isometric, sourced, hover to explain, toggle the mechanism. Built for education and science sites.</p>
+        <div class="diagramstage" style="margin-top:0">
+          <svg id="animaSvg" viewBox="0 0 640 300" role="img" aria-label="Isometric receptor figure with ligand and signal path">
+            <polygon points="90,196 320,116 550,196 320,276" fill="rgba(157,192,139,.16)" stroke="rgba(242,240,230,.35)"/>
+            <polygon points="90,214 320,134 550,214 320,294" fill="rgba(157,192,139,.08)" stroke="rgba(242,240,230,.22)"/>
+            <text x="96" y="292">cell membrane (isometric)</text>
+            <g id="animaReceptor">
+              <path d="M320 196 V128" stroke="#e8b34b" stroke-width="10" stroke-linecap="round"/>
+              <path d="M320 132 L282 84 M320 132 L358 84" stroke="#e8b34b" stroke-width="10" stroke-linecap="round"/>
+              <circle cx="282" cy="80" r="13" fill="rgba(232,179,75,.35)" stroke="#e8b34b"/>
+              <circle cx="358" cy="80" r="13" fill="rgba(232,179,75,.35)" stroke="#e8b34b"/>
+            </g>
+            <g id="animaLigand">
+              <circle cx="320" cy="58" r="17" fill="rgba(127,196,181,.5)" stroke="#7fc4b5" stroke-width="2"/>
+              <text x="300" y="30">ligand</text>
+            </g>
+            <path id="animaSignal" d="M320 210 C320 238 392 238 428 252" stroke="#7fc4b5" stroke-width="4" fill="none" stroke-dasharray="8 6"/>
+            <circle id="animaGlow" cx="444" cy="256" r="15" fill="rgba(127,196,181,.55)" stroke="#7fc4b5"/>
+            <text x="470" y="262">signal out</text>
+            <text x="392" y="112">receptor</text>
+          </svg>
+        </div>
+        <div class="labrow" role="group" aria-label="Figure parts">
+          <button class="btn" type="button" data-anima="ligand">Ligand</button>
+          <button class="btn" type="button" data-anima="receptor">Receptor</button>
+          <button class="btn" type="button" data-anima="signal">Signal</button>
+          <button class="btn solid" type="button" id="animaToggle">Mechanism: ON</button>
+        </div>
+        <div class="anima-explain" id="animaExplain"><b>Mechanism ON.</b> The ligand docks into the receptor, the receptor changes shape, and the signal passes through the membrane. Tap a part, or toggle the mechanism off.</div>
+        <p class="source-note">Source: the blueprint carries a required citation field for every figure — attach the primary source before publishing a science site.</p>
+      </article>
+
     </div>
   </div>
 </section>
@@ -548,7 +828,7 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
 
 <!-- template preview overlay -->
 <div id="preview" role="dialog" aria-modal="true" aria-label="Template preview">
-  <div class="pbg"><img id="pvImg" src="assets/img-01.webp" alt="Template preview" /></div>
+  <div class="pbg"><img id="pvAmbient" src="assets/img-01.webp" alt="" aria-hidden="true" /><img id="pvImg" src="assets/img-01.webp" alt="Template preview" /></div>
   <div class="pshade"></div>
   <button class="pclose" id="pvClose" type="button" aria-label="Close preview">✕</button>
   <div class="pcontent">
@@ -564,11 +844,38 @@ h2{font-size:clamp(36px,5.6vw,68px);letter-spacing:.03em}
 </div>
 
 <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 (function(){
 "use strict";
 var $=function(s,c){return (c||document).querySelector(s)};
 var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+/* ---------- GSAP motion standard (toolkit module 1) ----------
+   House motion language: GSAP timelines, power3.out default ease,
+   stagger 0.12, camera moves as timeline tracks. Never linear motion.
+   If the GSAP CDN is unreachable the page falls back to CSS/WAAPI with
+   the same easing curve, so nothing breaks. */
+var MOTION={library:"GSAP",defaultEase:"power3.out",stagger:0.12,cssEase:"cubic-bezier(.16,.84,.3,1)",
+  tracks:[".title",".card",".cta",".camera"],cameraMoves:["dolly","orbit","pan","arc","pull-back"]};
+var hasGsap=typeof window!=="undefined"&&!!window.gsap;
+if(hasGsap){try{window.gsap.defaults({ease:MOTION.defaultEase,duration:.9})}catch(e){hasGsap=false}}
+function motionIn(els,opts){
+  opts=opts||{};
+  var list=(els&&els.length!=null&&typeof els!=="string")?Array.prototype.slice.call(els):[els];
+  list=list.filter(Boolean);if(!list.length)return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(hasGsap){
+    window.gsap.fromTo(list,{y:opts.y!=null?opts.y:32,opacity:0},
+      {y:0,opacity:1,duration:opts.duration||.9,ease:MOTION.defaultEase,
+       stagger:opts.stagger!=null?opts.stagger:MOTION.stagger,overwrite:"auto",clearProps:"transform,opacity"});
+  }else if(list[0].animate){
+    list.forEach(function(el,i){
+      el.animate([{transform:"translateY("+(opts.y!=null?opts.y:32)+"px)",opacity:0},{transform:"none",opacity:1}],
+        {duration:(opts.duration||.9)*1000,delay:i*MOTION.stagger*1000,easing:MOTION.cssEase,fill:"backwards"});
+    });
+  }
+}
 
 /* ---------- smooth scroll (Lenis if available, native fallback) ---------- */
 var lenis=null;
@@ -602,11 +909,43 @@ var progress=$("#progressline"), panoBar=$("#panoBar"), panoSec=$("#panorama"), 
 /* ---------- camera rig setup: depth layers + tear-apart slices ---------- */
 var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var camOn=!reducedMotion;
+/* portrait screens get the full-frame photo treatment (see the portrait CSS):
+   the sharp photograph is never scaled, rotated or cropped there — only the
+   blurred ambient backdrop drifts with the camera */
+var portraitMQ=window.matchMedia("(max-aspect-ratio: 4/5)");
+function layoutPortraitFrames(){
+  if(!portraitMQ.matches)return;
+  scenes.forEach(function(sc){
+    var wrap=$("[data-parallax]",sc);if(!wrap)return;
+    var img=$("img",wrap);if(!img||!img.naturalWidth)return;
+    var fw=wrap.clientWidth,fh=wrap.clientHeight;
+    var s=Math.min(fw/img.naturalWidth,fh/img.naturalHeight);
+    var iw=img.naturalWidth*s,ih=img.naturalHeight*s;
+    sc.style.setProperty("--img-x",(wrap.offsetLeft+(fw-iw)/2)+"px");
+    sc.style.setProperty("--img-y",(wrap.offsetTop+(fh-ih)/2)+"px");
+    sc.style.setProperty("--img-w",iw+"px");
+    sc.style.setProperty("--img-h",ih+"px");
+  });
+}
+window.addEventListener("resize",layoutPortraitFrames,{passive:true});
+if(portraitMQ.addEventListener)portraitMQ.addEventListener("change",layoutPortraitFrames);
 scenes.forEach(function(sc){
   var wrap=$("[data-parallax]",sc);if(!wrap)return;
   var img=$("img",wrap);if(!img)return;
   var src=img.getAttribute("src");
   img.decoding="async";
+  /* ambient backdrop — portrait screens show the whole photograph in a frame
+     and fill the rest of the scene with this blurred copy of the same shot */
+  var amb=document.createElement("div");amb.className="ambient";amb.setAttribute("aria-hidden","true");
+  amb.style.backgroundImage="url("+src+")";
+  sc.insertBefore(amb,wrap);sc._ambient=amb;
+  /* remember each hotspot's fractional position on the photograph itself, so
+     portrait layout can pin it to the exact rendered photo rect */
+  $$(".hotspot",sc).forEach(function(h){
+    h.style.setProperty("--hx",(parseFloat(h.style.left)||50)/100);
+    h.style.setProperty("--hy",(parseFloat(h.style.top)||50)/100);
+  });
+  img.addEventListener("load",layoutPortraitFrames);
   /* out-of-focus foreground layer — moves against the camera for depth */
   var fg=document.createElement("div");fg.className="fg-layer";fg.style.backgroundImage="url("+src+")";
   var shade=$(".shade",sc);if(shade&&shade.nextSibling)sc.insertBefore(fg,shade.nextSibling);else sc.appendChild(fg);
@@ -628,6 +967,7 @@ scenes.forEach(function(sc){
     sc._layer=wrap;
   }
 });
+layoutPortraitFrames();
 var camToggle=$("#camToggle");
 function paintCamToggle(){if(camToggle)camToggle.textContent=camOn?"🎥 Camera moves: ON — orbit · dolly · pan · arc":"🎥 Camera moves: OFF — still frames";}
 if(camToggle){paintCamToggle();camToggle.addEventListener("click",function(){camOn=!camOn;paintCamToggle();lastY=-1})}
@@ -678,9 +1018,17 @@ function onScrollFrame(ts){
         else if(mode==="arc"){scale=1.15;tx=c*-46;ty=base+c*-40;rot=c*-3.1}
         else if(mode==="pullback"){scale=1.24-0.19*prog;ty=base+c*22}
       }
-      layer.style.transform="translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) rotate("+rot.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
-      if(sc._base)sc._base.style.transform=layer.style.transform;
-      if(sc._fg)sc._fg.style.transform="translate3d("+(tx*-0.55).toFixed(1)+"px,"+(c*-56).toFixed(1)+"px,0)";
+      if(portraitMQ.matches){
+        /* full-frame photo: no scale, rotation or pan may crop it — the
+           ambient backdrop carries the camera drift instead */
+        layer.style.transform="none";
+        if(sc._base)sc._base.style.transform="none";
+        if(sc._ambient)sc._ambient.style.transform="translate3d("+(tx*-0.4).toFixed(1)+"px,"+(c*-44).toFixed(1)+"px,0) scale(1.16)";
+      }else{
+        layer.style.transform="translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) rotate("+rot.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
+        if(sc._base)sc._base.style.transform=layer.style.transform;
+        if(sc._fg)sc._fg.style.transform="translate3d("+(tx*-0.55).toFixed(1)+"px,"+(c*-56).toFixed(1)+"px,0)";
+      }
       if(sc._slices){
         var t=camOn?Math.min(1,Math.max(0,(Math.abs(c)-0.30)/0.20)):0;
         sc._slices.forEach(function(sl,j){var d=j-2;
@@ -709,7 +1057,7 @@ requestAnimationFrame(onScrollFrame);
 
 /* reveals + active scene */
 var io=new IntersectionObserver(function(es){
-  es.forEach(function(e){if(e.isIntersecting){$$(".reveal",e.target).forEach(function(r){r.classList.add("in")});e.target.classList.add("inview")}});
+  es.forEach(function(e){if(e.isIntersecting){var rs=$$(".reveal",e.target);if(!hasGsap||reducedMotion)rs.forEach(function(r){r.classList.add("in")});motionIn(rs);e.target.classList.add("inview")}});
 },{threshold:.18});
 scenes.forEach(function(sc){io.observe(sc)});
 var ioActive=new IntersectionObserver(function(es){
@@ -733,7 +1081,7 @@ function flyTo(id,label){
   flying=true;
   wipeTitle.textContent=title.toUpperCase();
   wipeSub.textContent="CINEMATIC SITE ENGINE · CUT TO SCENE";
-  wipe.classList.add("show");
+  wipe.classList.add("show");motionIn([wipeTitle,wipeSub],{y:18,stagger:MOTION.stagger});
   setTimeout(function(){
     scrollToEl(el);
     setTimeout(function(){wipe.classList.remove("show");flying=false;flashGroove(id)},750);
@@ -787,6 +1135,7 @@ var preview=$("#preview"),pvImg=$("#pvImg"),pvName=$("#pvName"),pvDesc=$("#pvDes
 $$("[data-preview]").forEach(function(btn){
   btn.addEventListener("click",function(){
     pvImg.src=btn.getAttribute("data-img");pvImg.alt=btn.getAttribute("data-preview")+" — full-screen template preview";
+    var pvAmb=$("#pvAmbient");if(pvAmb)pvAmb.src=btn.getAttribute("data-img");
     pvName.textContent=btn.getAttribute("data-preview");
     pvDesc.textContent=btn.getAttribute("data-desc");
     pvPrice.textContent=btn.getAttribute("data-price");
@@ -977,6 +1326,64 @@ var MOOD_GRADES={
 function moodGrade(m){return MOOD_GRADES[m]||MOOD_GRADES.dawn}
 function applyGrade(){document.documentElement.style.setProperty("--grade",moodGrade(lastMood))}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+/* ---------- motion toolkit state (modules 1–8) ---------- */
+var MODULES={gsap:true,teardown:true,tiltshift:true,diagrams:true,shotcraft:true,hyperframes:true,blender:true,anima:true};
+var SHOT_STATES=["draft","needs review","locked"];
+var shotState=CAMS.map(function(c){return{camera:c,state:"draft"}});
+function blenderBriefText(theme,prompt,moodLabel){
+  var prof=SITE_PROFILES[theme.profile]||SITE_PROFILES.generic;
+  return "BLENDER MCP SCENE BRIEF — "+theme.name+" ("+prof.brand+")\n"
+   +"Idea prompt: "+prompt+"\nMood / grade: "+moodLabel+"\n\n"
+   +"Rule: this brief needs a true 3D subject, so describe the scene and let Blender MCP build it — do not fake 3D with photos.\n\n"
+   +"Scene to build:\n"
+   +"- Hero subject: the main subject of “"+theme.name+"”, modelled as one clean hero object/group at world origin, real-world scale in metres.\n"
+   +"- Set: a minimal ground plane + backdrop matching the site's location ("+theme.scenes[0][0]+"), no unrelated props.\n"
+   +"- Materials: physically-based, colours matched to the site accent "+themeAccent(theme)+" / "+themeAccent2(theme)+"; roughness and metalness set per surface, no flat default grey.\n"
+   +"- Lighting: one key light matching the mood ("+moodLabel+"), one soft fill, environment intensity low so the grade carries.\n"
+   +"- Camera: 35mm feel, starts on a dolly push-in, then a slow orbit for the turntable shot; target locked on the hero subject.\n"
+   +"- Animation: GSAP-style timing in the render plan — ease power3.out, stagger 0.12 between part reveals; exploded-view parts separate along their assembly axis.\n\n"
+   +"MCP steps for the agent:\n"
+   +"1. Clear the scene, set units to metres, create the hero subject and set.\n"
+   +"2. Assign materials, add key/fill lights and the camera with the moves above.\n"
+   +"3. Render a still to check framing against shot 01 of the blueprint, then render the turntable / exploded sequence.\n"
+   +"4. Export GLB for the web scene plus PNG frames for the HyperFrames MP4 composition.";
+}
+function toolkitBlueprint(theme,prompt,moodLabel){
+  var prof=SITE_PROFILES[theme.profile]||SITE_PROFILES.generic;
+  return {
+    motionStandard:{enabled:MODULES.gsap,library:"GSAP timelines",defaultEase:"power3.out",stagger:0.12,
+      rule:"All animation is GSAP-timeline motion with named eases and stagger — never raw linear / robot motion",
+      timelineTracks:MOTION.tracks,
+      cameraTracks:theme.scenes.map(function(s,i){return{shot:"0"+(i+1),frame:s[0],camera:shotState[i].camera,track:".camera",ease:"power3.out"}})},
+    explodedTeardown:{enabled:MODULES.teardown,style:"Teardown + Anatomy + Machine Skill",
+      appliesTo:"Any product, machine or room in the catalogue",
+      interaction:"Disassemble / reassemble animation, rotation (±32° telemetry range), hover highlight, telemetry labels (HOVER, POSITION, ANGLE, FLIGHT LOG)",
+      layers:["outer shell / roof","core / glass walls","deck / board","foundation / chassis"],
+      demo:"Toolkit Lab on this page — subject switcher: room / machine / product"},
+    tiltShiftMiniature:{enabled:MODULES.tiltshift,style:"Factory Scale",
+      appliesTo:"Factories, production lines, districts and site overviews",
+      interaction:"Tilt-shift focus band over a miniature diorama, live discrete-event simulation feel (throughput, queue, sim clock)",
+      demo:"Toolkit Lab on this page — factory site / production line / district presets"},
+    illustration25d:{enabled:MODULES.diagrams,style:"TinyCharts + SeeCode style, implemented in-engine (no dependency on unverified repos)",
+      diagramTypes:["process","flow","comic-strip","timeline","Sankey","exploded view","annotated scene"],
+      modes:["hand-drawn 2.5D","clean line-style"],
+      demo:"Toolkit Lab on this page — process / comic / timeline / Sankey switcher"},
+    shotcraft:{enabled:MODULES.shotcraft,style:"Video Shotcraft — cinematic product-ad shot planning, editable shot by shot",
+      shots:theme.scenes.map(function(s,i){return{shot:"0"+(i+1),frame:s[0],camera:shotState[i].camera,editState:shotState[i].state,durationSec:2.4,ease:"power3.out"}})},
+    hyperframesExport:{enabled:MODULES.hyperframes,style:"HyperFrames — write HTML animation, render straight to MP4",
+      composition:{aspect:"9:16 reel (720×1280) + 16:9 cut",fps:30,durationSec:6,tracks:[".title",".card",".cta",".camera"]},
+      exportPath:"“Render MP4 reel” button in the engine panel renders this site's shots to a downloadable MP4 (WebM where the browser lacks MP4 encoding) for reels and ads — the site is never web-only"},
+    blenderMcp:{enabled:MODULES.blender,style:"Blender MCP — describe a 3D scene, the agent builds it",
+      rule:"When a brief needs a true 3D subject, the 3D step is a scene description for Blender MCP to build — never fake 3D with photos",
+      sceneDescription:blenderBriefText(theme,prompt,moodLabel),
+      copyButton:"“Copy Blender MCP brief” in the engine panel"},
+    animaFigures:{enabled:MODULES.anima,style:"Anima — interactive, sourced, isometric science figures",
+      interaction:"Hover/tap a part for its explanation, toggle the mechanism on/off, isometric layout",
+      sourceRequired:true,
+      sourceNote:"Attach the primary citation for every figure before publishing a science/education site",
+      demo:"Toolkit Lab on this page — ligand / receptor / signal figure for "+prof.brand+"-style education pages"}
+  };
+}
 function generate(){
   var prompt=$("#promptInput").value.trim()||"A place worth walking through";
   lastMood=$("#moodSelect").value;
@@ -996,7 +1403,7 @@ function generate(){
       transitions:"Tear-apart cuts — the base photograph stays visible beneath the slices as the shot splits into slices, flies apart and reassembles as the next scene, so no frame is ever blank; cinematic wipe for map flights",
       camera:"Realtime scroll-driven camera in every scene — orbit, dolly, pan, arc, pull-back — with foreground and background depth layers moving at different rates",
       responsive:"Desktop parallax and effects preserved intact on mobile"},
-    scenes:theme.scenes.map(function(s,i){return{id:"scene-"+(i+1),title:s[0],role:s[1],image:s[2],camera:CAMS[i],layout:"100svh · moving-camera background · tear-apart cut to next scene · hotspot linked to site map"}}),
+    scenes:theme.scenes.map(function(s,i){return{id:"scene-"+(i+1),title:s[0],role:s[1],image:s[2],camera:CAMS[i],layout:"100svh · moving-camera background · tear-apart cut to next scene · hotspot linked to site map · portrait screens show the whole photograph full-width over a blurred ambient copy of itself, never a cropped slice"}}),
     catalog:items.map(function(it,i){return{name:it.name,category:it.stack,price:it.price+" "+it.sub,scene:theme.scenes[1+Math.floor(i/3)][0],image:it.img}}),
     film:{concept:"All images are planned as shots of ONE sequence in ONE location — never unrelated photos",
       subject:theme.name+" — the same place in every shot: exteriors, interiors and aerials of one location",
@@ -1004,7 +1411,9 @@ function generate(){
       grade:"One colour grade / LUT applied across every shot — here, the mood's CSS filter: "+moodGrade(lastMood),
       continuity:"Matching camera height and lens feel; each shot ends where the next begins",
       shots:theme.scenes.map(function(s,i){return{shot:i+1,frame:s[0],camera:CAMS[i]}})},
-    siteMap:{nodes:theme.scenes.map(function(s){return s[0]}),rule:"Every hotspot flies to its node on the plan; every node flies back to its scene"}
+    siteMap:{nodes:theme.scenes.map(function(s){return s[0]}),rule:"Every hotspot flies to its node on the plan; every node flies back to its scene"},
+    shotList:theme.scenes.map(function(s,i){return{shot:"0"+(i+1),frame:s[0],camera:shotState[i].camera,editState:shotState[i].state}}),
+    motionToolkit:toolkitBlueprint(theme,prompt,moodLabel)
   };
   $("#blueprint").textContent=JSON.stringify(lastBlueprint,null,2);
   var wrap=$("#genSections");wrap.innerHTML="";
@@ -1013,6 +1422,7 @@ function generate(){
     d.innerHTML="<img src='"+s[2]+"' alt='' /><span><b>0"+(i+1)+" · "+s[0]+"</b><small>"+s[1]+" · Camera: "+CAMS[i]+" · Shot "+(i+1)+" of one film</small></span>";
     wrap.appendChild(d);
   });
+  if(typeof renderShotEditor==="function")renderShotEditor(theme);
   $("#statusLine").textContent="✓ Blueprint ready — “"+theme.name+"”, "+theme.scenes.length+" scenes, "+items.length+" catalogue items, mood: "+moodLabel+". Press “Apply to this page” to rebuild the live site with it.";
   return lastBlueprint;
 }
@@ -1025,6 +1435,7 @@ function setSceneImage(secId,src){
   var sec=document.getElementById(secId);if(!sec)return;
   var wrap=$("[data-parallax]",sec);if(!wrap)return;
   var img=$("img",wrap);if(img)img.src=src;
+  if(sec._ambient)sec._ambient.style.backgroundImage="url("+src+")";
   if(sec._fg)sec._fg.style.backgroundImage="url("+src+")";
   if(sec._slices)sec._slices.forEach(function(sl){var im=$("img",sl);if(im)im.src=src});
 }
@@ -1124,6 +1535,8 @@ function renderSite(theme){
   var stripImgs=$$("#panoStrip img");
   [0,2,4,3].forEach(function(si,k){if(stripImgs[k])stripImgs[k].src=theme.scenes[si][2]});
   setText("#panorama .pano-ui .lede","Keep scrolling and the whole place slides sideways as a single photograph — every scene stitched edge to edge, no cuts, no dividers.");
+  /* toolkit lab follows the applied story: tilt-shift diorama uses its aerial */
+  $$("[data-tilt-img]").forEach(function(im){im.src=theme.scenes[4][2]});
   /* engine lede + finale */
   setText("#engine .content > .lede",theme.name+" above was generated from one prompt — and shot as one sequence: a moving camera, tear-apart cuts, one light, one grade across every frame. Type yours — the engine re-plans the site, re-themes this page live, and hands you the blueprint.");
   var fn=document.getElementById("finale");
@@ -1196,7 +1609,13 @@ function buildStandaloneSite(){
    +".bp{max-width:900px;margin:0 auto;padding:26px 20px 10px}.bp summary{cursor:pointer;letter-spacing:.14em;font-size:12px;color:var(--accent)}"
    +".bp pre{font-size:11px;line-height:1.6;background:rgba(0,0,0,.45);border:1px solid rgba(242,240,230,.14);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap}"
    +"footer{text-align:center;padding:22px;color:rgba(242,240,230,.45);font-size:11.5px;letter-spacing:.14em}"
-   +"@media(max-width:820px){.cards{grid-template-columns:1fr}header nav{display:none}}";
+   +"@media(max-width:820px){.cards{grid-template-columns:1fr}header nav{display:none}}"
+   /* portrait: the whole landscape photograph at full width, ambient blur behind — never a cropped slice */
+   +"@media(max-aspect-ratio:4/5){.scene{--frame-top:104px;--frame-h:min(66.667vw,44svh)}"
+   +".bg{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);overflow:hidden;border-top:1px solid rgba(242,240,230,.16);border-bottom:1px solid rgba(242,240,230,.16);box-shadow:0 34px 90px rgba(0,0,0,.55)}"
+   +".bg{z-index:1}.bg img{object-fit:contain}.scene::before{content:'';position:absolute;inset:-48px;background-image:var(--img);background-size:cover;background-position:center;filter:blur(30px) brightness(.52) saturate(1.18);transform:scale(1.16)}"
+   +".scene:has(>.bg) .content{padding-top:calc(var(--frame-top) + var(--frame-h) + 30px)}"
+   +".card .thumb{height:auto;aspect-ratio:16/9;background:#08100a}.card .thumb img{object-fit:contain}}";
   var nav=t.scenes.map(function(s,i){return "<a href='#s"+(i+1)+"'>"+esc(s[0].toUpperCase())+"</a>"}).join("");
   var scenesHtml=t.scenes.map(function(s,i){
     var cards="";
@@ -1207,7 +1626,7 @@ function buildStandaloneSite(){
     }
     var head=i===0?"<h1>"+esc(t.name)+"</h1>":"<h2>"+esc(s[0])+"</h2>";
     var lede=i===0?t.tag:t.ledes[i-1];
-    return "<section class='scene' id='s"+(i+1)+"'><div class='bg'><img src='"+absUrl(s[2])+"' alt='"+esc(s[0])+"'/></div><div class='shade'></div><div class='content'><p class='kicker'>Shot 0"+(i+1)+" · "+CAMS[i]+" · "+esc(s[1])+"</p>"+head+"<p class='lede'>"+esc(lede)+"</p>"+cards+"</div></section>";
+    return "<section class='scene' id='s"+(i+1)+"' style=\"--img:url('"+absUrl(s[2])+"')\"><div class='bg'><img src='"+absUrl(s[2])+"' alt='"+esc(s[0])+"'/></div><div class='shade'></div><div class='content'><p class='kicker'>Shot 0"+(i+1)+" · "+CAMS[i]+" · "+esc(s[1])+"</p>"+head+"<p class='lede'>"+esc(lede)+"</p>"+cards+"</div></section>";
   }).join("");
   var bp=JSON.stringify(lastBlueprint,null,2).replace(/</g,"\\u003c").replace(/&/g,"&amp;");
   return "<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>"+esc(prof.brand)+" — "+esc(t.name)+" · generated site</title><style>"+css+"</style></head><body>"
@@ -1215,7 +1634,7 @@ function buildStandaloneSite(){
    +"<section class='scene finale'><div class='content'><p class='kicker'>"+esc(prof.finale.kicker)+"</p><h2>"+prof.finale.title+"</h2><p class='lede'>"+esc(prof.finale.lede)+"</p></div></section>"
    +"<details class='bp'><summary>SITE BLUEPRINT · JSON — generated from: “"+esc(lastPrompt)+"”</summary><pre>"+bp+"</pre></details>"
    +"<footer>GENERATED BY THE CINEMATIC SITE ENGINE · MOOD: "+esc(MOOD_LABELS[lastMood].toUpperCase())+" · ONE LOCATION, ONE GRADE ON EVERY FRAME</footer>"
-   +"<script>var bgs=document.querySelectorAll('.bg'),tops=[],ly=-1;function cache(){tops=[];for(var i=0;i<bgs.length;i++){var el=bgs[i].parentElement;tops.push({t:el.offsetTop,h:el.offsetHeight})}}function f(){if(window.scrollY!==ly){ly=window.scrollY;for(var i=0;i<bgs.length;i++){if(!tops[i])continue;var top=tops[i].t-ly;if(top+tops[i].h<-200||top>window.innerHeight+200)continue;var p=(top+tops[i].h/2-window.innerHeight/2)*0.08;bgs[i].style.transform='translate3d(0,'+p.toFixed(1)+'px,0) scale(1.12)'}}requestAnimationFrame(f)}window.addEventListener('resize',cache);cache();requestAnimationFrame(f);<\/script>"
+   +"<script>var bgs=document.querySelectorAll('.bg'),tops=[],ly=-1;function cache(){tops=[];for(var i=0;i<bgs.length;i++){var el=bgs[i].parentElement;tops.push({t:el.offsetTop,h:el.offsetHeight})}}function f(){if(window.scrollY!==ly){ly=window.scrollY;for(var i=0;i<bgs.length;i++){if(!tops[i])continue;var top=tops[i].t-ly;if(top+tops[i].h<-200||top>window.innerHeight+200)continue;var p=(top+tops[i].h/2-window.innerHeight/2)*0.08;bgs[i].style.transform=window.matchMedia('(max-aspect-ratio: 4/5)').matches?'none':'translate3d(0,'+p.toFixed(1)+'px,0) scale(1.12)'}}requestAnimationFrame(f)}window.addEventListener('resize',cache);cache();requestAnimationFrame(f);<\/script>"
    +"</body></html>";
 }
 $("#generateBtn").addEventListener("click",generate);
@@ -1411,6 +1830,268 @@ function switchStory(key){
 $$("[data-story-btn]").forEach(function(b){
   b.addEventListener("click",function(){switchStory(b.getAttribute("data-story-btn"))});
 });
+/* ---------- motion toolkit wiring ---------- */
+function refreshBlueprintText(){
+  if(!lastBlueprint||!lastTheme)return;
+  lastBlueprint.shotList=lastTheme.scenes.map(function(s,i){return{shot:"0"+(i+1),frame:s[0],camera:shotState[i].camera,editState:shotState[i].state}});
+  lastBlueprint.motionToolkit=toolkitBlueprint(lastTheme,lastPrompt,MOOD_LABELS[lastMood]);
+  $("#blueprint").textContent=JSON.stringify(lastBlueprint,null,2);
+}
+function renderShotEditor(theme){
+  var box=$("#shotEditor");if(!box)return;
+  box.innerHTML="";
+  theme.scenes.forEach(function(s,i){
+    var row=document.createElement("div");row.className="shotrow";
+    var camOpts=CAMS.map(function(c){return "<option"+(c===shotState[i].camera?" selected":"")+">"+c+"</option>"}).join("");
+    var stOpts=SHOT_STATES.map(function(c){return "<option"+(c===shotState[i].state?" selected":"")+">"+c+"</option>"}).join("");
+    row.innerHTML="<b>SHOT 0"+(i+1)+"</b><span>"+esc(s[0])+"</span>"
+      +"<span style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"
+      +"<select data-shot-cam='"+i+"' aria-label='Shot 0"+(i+1)+" camera move'>"+camOpts+"</select>"
+      +"<select data-shot-state='"+i+"' aria-label='Shot 0"+(i+1)+" edit state'>"+stOpts+"</select></span>";
+    box.appendChild(row);
+  });
+  $$("[data-shot-cam]",box).forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var i=+sel.getAttribute("data-shot-cam");shotState[i].camera=sel.value;refreshBlueprintText();
+      var shots=$$("#map .shot");if(shots[i])setText(".meta b","SHOT 0"+(i+1)+" · "+sel.value.toUpperCase(),shots[i]);
+      $("#statusLine").textContent="✓ Shot 0"+(i+1)+" camera set to "+sel.value+" — shot list and blueprint updated.";
+    });
+  });
+  $$("[data-shot-state]",box).forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var i=+sel.getAttribute("data-shot-state");shotState[i].state=sel.value;refreshBlueprintText();
+      $("#statusLine").textContent="✓ Shot 0"+(i+1)+" marked “"+sel.value+"” in the Shotcraft list.";
+    });
+  });
+}
+/* module toggles -> blueprint + lab cards */
+function paintModules(){
+  $$("#moduleChips button").forEach(function(b){
+    var on=!!MODULES[b.getAttribute("data-module")];
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  $$("[data-module-card]").forEach(function(card){
+    card.hidden=!MODULES[card.getAttribute("data-module-card")];
+  });
+  geoDirty=true;
+}
+$$("#moduleChips button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var k=b.getAttribute("data-module");MODULES[k]=!MODULES[k];paintModules();refreshBlueprintText();
+    $("#statusLine").textContent=(MODULES[k]?"✓ Module on: ":"Module off: ")+b.textContent.trim()+" — blueprint and Toolkit Lab updated.";
+  });
+});
+paintModules();
+
+/* --- exploded teardown --- */
+var X_SUBJECTS={
+ room:[["Roof canopy","layer 01 · shade + rain"],["Glass walls","layer 02 · full-height glazing"],["Floor deck","layer 03 · cedar platform"],["Foundation","layer 04 · stone footings"]],
+ machine:[["Outer housing","layer 01 · pressure shell"],["Rotor core","layer 02 · spinning assembly"],["Coil ring","layer 03 · stator windings"],["Base mount","layer 04 · vibration feet"]],
+ product:[["Outer shell","layer 01 · unibody case"],["Display board","layer 02 · screen & logic"],["Battery cell","layer 03 · power pack"],["Chassis","layer 04 · frame & ports"]]};
+var xState={explode:0,rotate:0,hover:-1,subject:"room"};
+function paintExploded(){
+  var layers=$$("#xSvg .xlayer");
+  layers.forEach(function(g,i){
+    var dy=(i-1.5)*xState.explode*0.62;
+    g.setAttribute("transform","translate(0 "+dy.toFixed(1)+")");
+    g.classList.toggle("lit",xState.hover===i);
+    g.classList.toggle("dim",xState.hover>-1&&xState.hover!==i);
+  });
+  var svg=$("#xSvg");if(svg){svg.style.transform="rotateY("+xState.rotate+"deg)";svg.setAttribute("viewBox","0 "+(-xState.explode*0.62).toFixed(1)+" 520 "+(360+xState.explode*1.24).toFixed(1))}
+  $("#xExplodeVal").textContent=Math.round(xState.explode)+"%";
+  $("#xRotateVal").textContent=xState.rotate+"°";
+  var names=X_SUBJECTS[xState.subject];
+  var hov=xState.hover>-1?names[xState.hover][0]:"—";
+  $("#xTelemetry").textContent="HOVER "+hov+" · POSITION "+Math.round(xState.explode)+"% exploded · ANGLE "+xState.rotate+"° · STATE "+(xState.explode>50?"disassembled":xState.explode>0?"separating":"assembled")+" · FLIGHT LOG shot 01–04";
+  $("#xToggle").textContent=xState.explode>50?"Reassemble layers":"Explode layers";
+}
+function setExplode(v,animate){
+  v=Math.max(0,Math.min(100,v));
+  if(animate&&hasGsap&&!reducedMotion){
+    var o={v:xState.explode};
+    window.gsap.to(o,{v:v,duration:1.1,ease:MOTION.defaultEase,onUpdate:function(){xState.explode=o.v;$("#xExplode").value=Math.round(o.v);paintExploded()}});
+  }else{xState.explode=v;$("#xExplode").value=Math.round(v);paintExploded()}
+}
+$$("#xSvg .xlayer").forEach(function(g){
+  var i=+g.getAttribute("data-layer");
+  function on(){xState.hover=i;paintExploded()}
+  function off(){xState.hover=-1;paintExploded()}
+  g.addEventListener("mouseenter",on);g.addEventListener("mouseleave",off);
+  g.addEventListener("focus",on);g.addEventListener("blur",off);g.addEventListener("click",on);
+});
+$("#xSubject").addEventListener("change",function(){
+  xState.subject=this.value;
+  var names=X_SUBJECTS[xState.subject];
+  $$("#xSvg .xlayer").forEach(function(g,i){
+    setText("[data-xname]",names[i][0],g);setText("[data-xsub]",names[i][1],g);
+  });
+  paintExploded();
+});
+$("#xExplode").addEventListener("input",function(){setExplode(+this.value,false)});
+$("#xRotate").addEventListener("input",function(){xState.rotate=+this.value;paintExploded()});
+$("#xToggle").addEventListener("click",function(){setExplode(xState.explode>50?0:100,true)});
+$("#xReset").addEventListener("click",function(){xState.rotate=0;$("#xRotate").value=0;xState.hover=-1;setExplode(0,true);paintExploded()});
+paintExploded();
+
+/* --- tilt-shift miniature + simulation --- */
+var TILT={
+ factory:{img:"assets/img-03.webp",cap:"Aerial site diorama — the current story, miniaturised.",rate:42,unit:"units/hr"},
+ line:{img:"assets/img-02.webp",cap:"Production-line diorama — stations along the glass hall.",rate:118,unit:"parts/hr"},
+ district:{img:"assets/img-04.webp",cap:"District diorama — walkways and rooftops at miniature scale.",rate:26,unit:"visits/hr"}};
+var sim={on:false,timer:null,clock:0,queue:7,mode:"factory"};
+function paintSim(){
+  var t=TILT[sim.mode];
+  $("#simThrough").textContent=sim.on?(t.rate+Math.round(Math.sin(sim.clock/3)*6))+" "+t.unit:"—";
+  $("#simQueue").textContent=sim.on?String(sim.queue):"—";
+  var m=Math.floor(sim.clock/60),s=sim.clock%60;
+  $("#simClock").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  $("#simToggle").textContent=sim.on?"⏸ Pause simulation":"▶ Run simulation";
+}
+$$("[data-tilt]").forEach(function(b){
+  b.addEventListener("click",function(){
+    sim.mode=b.getAttribute("data-tilt");
+    $$("[data-tilt]").forEach(function(x){x.classList.toggle("on",x===b)});
+    $$("[data-tilt-img]").forEach(function(im){im.src=TILT[sim.mode].img});
+    $("#tiltCaption").textContent=TILT[sim.mode].cap;paintSim();
+  });
+});
+$("#tiltFocus").addEventListener("input",function(){
+  $("#tiltStage").style.setProperty("--focus",this.value+"%");
+  $("#tiltFocusVal").textContent=this.value+"%";
+});
+$("#simToggle").addEventListener("click",function(){
+  sim.on=!sim.on;
+  if(sim.on&&!sim.timer){
+    sim.timer=setInterval(function(){
+      if(!sim.on)return;
+      sim.clock+=5;sim.queue=Math.max(0,sim.queue+Math.round(Math.random()*4-2));paintSim();
+    },900);
+  }
+  paintSim();
+});
+paintSim();
+
+/* --- 2.5D diagrams --- */
+$$("[data-diagram]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var k=b.getAttribute("data-diagram");
+    $$("[data-diagram]").forEach(function(x){x.classList.toggle("on",x===b)});
+    $$("[data-diagram-pane]").forEach(function(p){var show=p.getAttribute("data-diagram-pane")===k;if(show)p.removeAttribute("hidden");else p.setAttribute("hidden","");p.style.display=show?"":"none"});
+    motionIn([$("#diagramStage")],{y:14,duration:.6});
+  });
+});
+$$("[data-dstyle]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $$("[data-dstyle]").forEach(function(x){x.classList.toggle("on",x===b)});
+    var st=$("#diagramStage");st.classList.remove("hand","line");st.classList.add(b.getAttribute("data-dstyle"));
+  });
+});
+
+/* --- Anima science figure --- */
+var ANIMA_TEXT={
+ ligand:"<b>Ligand.</b> The signalling molecule. It only fits one receptor shape — that specificity is what makes the figure worth drawing.",
+ receptor:"<b>Receptor.</b> A membrane protein that changes shape when the ligand docks, opening the path for the signal inside the cell.",
+ signal:"<b>Signal.</b> The message crosses the membrane and continues inside the cell — toggle the mechanism off and the path goes dark.",
+ on:"<b>Mechanism ON.</b> The ligand docks into the receptor, the receptor changes shape, and the signal passes through the membrane. Tap a part, or toggle the mechanism off.",
+ off:"<b>Mechanism OFF.</b> No docking, no shape change, no signal — the comparison state every sourced figure needs."};
+var animaOn=true;
+function paintAnima(){
+  var lig=$("#animaLigand"),sig=$("#animaSignal"),glow=$("#animaGlow");
+  if(lig)lig.setAttribute("transform",animaOn?"translate(0 14)":"translate(-120 -8)");
+  if(sig)sig.setAttribute("opacity",animaOn?"1":"0.18");
+  if(glow)glow.setAttribute("opacity",animaOn?"1":"0.2");
+  $("#animaToggle").textContent="Mechanism: "+(animaOn?"ON":"OFF");
+  $("#animaExplain").innerHTML=ANIMA_TEXT[animaOn?"on":"off"];
+}
+$$("[data-anima]").forEach(function(b){
+  function show(){$("#animaExplain").innerHTML=ANIMA_TEXT[b.getAttribute("data-anima")]}
+  b.addEventListener("click",show);b.addEventListener("mouseenter",show);b.addEventListener("focus",show);
+});
+$("#animaToggle").addEventListener("click",function(){animaOn=!animaOn;paintAnima();motionIn([$("#animaSvg")],{y:10,duration:.6})});
+paintAnima();
+
+/* --- Blender MCP brief copy --- */
+$("#blenderBtn").addEventListener("click",function(){
+  if(!lastBlueprint)generate();
+  var txt=blenderBriefText(lastTheme,lastPrompt,MOOD_LABELS[lastMood]);
+  function done(){$("#statusLine").textContent="✓ Blender MCP scene brief copied — paste it to the agent with Blender MCP connected and it builds the true 3D subject."}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fb()})}else{fb()}
+  function fb(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){$("#statusLine").textContent="Copy blocked — the full Blender MCP brief is inside the blueprint JSON (motionToolkit.blenderMcp)."}ta.remove()}
+});
+
+/* --- HyperFrames export: render the HTML animation to an MP4/WebM reel --- */
+function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+$("#renderReelBtn").addEventListener("click",function(){
+  if(!lastBlueprint)generate();
+  var btn=this,theme=lastTheme,prof=appliedProfile||SITE_PROFILES[theme.profile]||SITE_PROFILES.generic;
+  var status=$("#statusLine");
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+    status.textContent="This browser cannot record canvas video — the HyperFrames composition spec is in the blueprint (motionToolkit.hyperframesExport) for rendering elsewhere.";
+    return;
+  }
+  btn.disabled=true;btn.textContent="Rendering reel…";
+  var W=720,H=1280,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){
+    try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0]||"";
+  var ext=mime.indexOf("mp4")>-1?"mp4":"webm";
+  Promise.all(theme.scenes.map(function(s){return loadImg(s[2])})).then(function(imgs){
+    var stream=canvas.captureStream(30);
+    var rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined)}catch(e){rec=new MediaRecorder(stream)}
+    var chunks=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){
+      var blob=new Blob(chunks,{type:mime||"video/webm"});
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+      a.download=prof.brand.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-reel."+ext;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      btn.disabled=false;btn.textContent="▶ Render MP4 reel";
+      status.textContent="✓ Reel rendered and downloaded ("+ext.toUpperCase()+", 720×1280, 6s, 5 shots with "+shotState.map(function(s){return s.camera}).join(" · ")+") — HyperFrames path: HTML animation → video for reels and ads.";
+    };
+    function drawCover(im,zoom,panX,alpha){
+      if(!im)return;
+      var scale=Math.max(W/im.width,H/im.height)*zoom;
+      var w=im.width*scale,h=im.height*scale;
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(im,(W-w)/2+panX,(H-h)/2,w,h);
+      ctx.globalAlpha=1;
+    }
+    var DURATION=6000,start=null;
+    rec.start(200);
+    function frame(ts){
+      if(start===null)start=ts;
+      var t=Math.min(1,(ts-start)/DURATION);
+      var seg=Math.min(4,Math.floor(t*5)),local=t*5-seg;
+      var ease=1-Math.pow(1-local,3); /* power3.out */
+      ctx.fillStyle="#070d08";ctx.fillRect(0,0,W,H);
+      var cam=shotState[seg].camera,zoom=1.08,panX=0;
+      if(cam.indexOf("Dolly")>-1)zoom=1.02+0.16*ease;
+      else if(cam.indexOf("Pull")>-1)zoom=1.2-0.16*ease;
+      else if(cam.indexOf("pan")>-1)panX=(ease-.5)*90;
+      else if(cam.indexOf("Orbit")>-1){zoom=1.14;panX=(ease-.5)*-70}
+      else if(cam.indexOf("Arc")>-1){zoom=1.12;panX=(ease-.5)*-50}
+      drawCover(imgs[seg],zoom,panX,1);
+      if(local>0.82&&seg<4)drawCover(imgs[seg+1],1.06,0,(local-0.82)/0.18);
+      var grad=ctx.createLinearGradient(0,H*0.55,0,H);
+      grad.addColorStop(0,"rgba(5,9,6,0)");grad.addColorStop(1,"rgba(5,9,6,.88)");
+      ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=themeAccent(theme);ctx.font="700 25px system-ui,sans-serif";
+      ctx.fillText("SHOT 0"+(seg+1)+" · "+cam.toUpperCase(),48,H-248);
+      ctx.fillStyle="#f2f0e6";ctx.font="54px Georgia,serif";
+      var title=seg===0?theme.name:theme.scenes[seg][0];
+      ctx.fillText(title.length>22?title.slice(0,22):title,46,H-182);
+      ctx.font="italic 29px Georgia,serif";ctx.fillStyle="rgba(242,240,230,.82)";
+      ctx.fillText(prof.brand+" · "+MOOD_LABELS[lastMood].split(" — ")[0],48,H-128);
+      ctx.fillStyle="rgba(242,240,230,.25)";ctx.fillRect(48,H-84,W-96,5);
+      ctx.fillStyle=themeAccent(theme);ctx.fillRect(48,H-84,(W-96)*t,5);
+      status.textContent="Rendering reel… "+Math.round(t*100)+"% (shot 0"+(seg+1)+" · "+cam+")";
+      if(t<1)requestAnimationFrame(frame);
+      else setTimeout(function(){try{rec.stop()}catch(e){}},250);
+    }
+    requestAnimationFrame(frame);
+  });
+});
+
 generate();
 })();
 </script>
