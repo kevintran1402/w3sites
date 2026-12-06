@@ -997,6 +997,12 @@ function refreshGeo(){
 window.addEventListener("resize",function(){geoDirty=true},{passive:true});
 window.addEventListener("load",function(){geoDirty=true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){geoDirty=true});
+/* the panorama strip's travel distance depends on the loaded photographs'
+   widths — re-measure whenever one finishes loading, including after the
+   engine swaps the strip to a new theme's shots (window load has long
+   fired by then, so without this the strip keeps a stale width and the
+   panorama travel comes up short or stops early) */
+$$("#panoStrip img").forEach(function(im){im.addEventListener("load",function(){geoDirty=true})});
 
 function onScrollFrame(ts){
   /* one shared rAF loop drives Lenis AND the camera rig — previously two
@@ -1576,6 +1582,12 @@ function renderApplyCheck(theme){
     });
     links.appendChild(b);
   });
+  var pb=document.createElement("button");pb.type="button";pb.textContent="Panorama →";
+  pb.addEventListener("click",function(){
+    $$("#applyLinks button").forEach(function(x){x.classList.remove("on")});
+    pb.classList.add("on");flyTo("panorama","The Continuous Panorama");
+  });
+  links.appendChild(pb);
   var fb=document.createElement("button");fb.type="button";fb.textContent="Finale";
   fb.addEventListener("click",function(){
     $$("#applyLinks button").forEach(function(x){x.classList.remove("on")});
@@ -1623,6 +1635,18 @@ function buildStandaloneSite(){
    +".card .stack{font-size:10.5px;letter-spacing:.16em;color:var(--accent2);font-weight:700}.card h3{font-family:Georgia,serif;font-weight:400;font-size:21px;margin:5px 0}"
    +".card p{font-size:13.5px;line-height:1.55;color:rgba(242,240,230,.72);margin:0 0 12px}.price{font-size:18px;font-weight:600}.price small{display:block;font-size:11px;color:rgba(242,240,230,.5);font-weight:400}"
    +".finale{align-items:center;text-align:center;justify-content:center}.finale .lede{margin-left:auto;margin-right:auto}"
+   /* the continuous panorama — same pinned strip as the live page */
+   +"#panorama{position:relative;height:340vh;height:340svh;--pano-blend:min(24vw,280px)}"
+   +"#panorama .sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#04070a}"
+   +"#panorama .strip{position:absolute;top:0;left:0;height:100%;display:flex;width:max-content;will-change:transform}"
+   +"#panorama .strip img{height:100%;width:auto;flex:none;object-fit:cover;filter:"+grade+"}"
+   +"#panorama .strip img+img{margin-left:calc(-1*var(--pano-blend));-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--pano-blend));mask-image:linear-gradient(90deg,transparent 0,#000 var(--pano-blend))}"
+   +"#panorama .pshade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,#070d08 0%,rgba(7,13,8,0) 16%,rgba(7,13,8,0) 68%,rgba(7,13,8,.52) 88%,#070d08 100%)}"
+   +".pano-ui{position:absolute;z-index:5;left:6vw;bottom:56px;max-width:520px}"
+   +".pano-ui .bar{height:3px;background:rgba(242,240,230,.22);border-radius:99px;margin-top:18px;overflow:hidden}"
+   +".pano-ui .bar i{display:block;height:100%;width:0%;background:var(--accent)}"
+   +".pano-tag{position:absolute;z-index:5;top:96px;right:6vw;text-align:right}"
+   +"@media(max-width:900px){.pano-tag{display:none}}"
    +".bp{max-width:900px;margin:0 auto;padding:26px 20px 10px}.bp summary{cursor:pointer;letter-spacing:.14em;font-size:12px;color:var(--accent)}"
    +".bp pre{font-size:11px;line-height:1.6;background:rgba(0,0,0,.45);border:1px solid rgba(242,240,230,.14);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap}"
    +"footer{text-align:center;padding:22px;color:rgba(242,240,230,.45);font-size:11.5px;letter-spacing:.14em}"
@@ -1633,8 +1657,13 @@ function buildStandaloneSite(){
    +".bg{z-index:1}.bg img{object-fit:contain}.scene::before{content:'';position:absolute;inset:-48px;background-image:var(--img);background-size:cover;background-position:center;filter:blur(30px) brightness(.52) saturate(1.18);transform:scale(1.16)}"
    +".scene:has(>.bg) .content{padding-top:calc(var(--frame-top) + var(--frame-h) + 30px)}"
    +".slices{inset:auto;top:var(--frame-top);left:0;right:0;height:var(--frame-h);z-index:2}.slice img{object-fit:contain}"
-   +".card .thumb{height:auto;aspect-ratio:16/9;background:#08100a}.card .thumb img{object-fit:contain}}";
-  var nav=t.scenes.map(function(s,i){return "<a href='#s"+(i+1)+"'>"+esc(s[0].toUpperCase())+"</a>"}).join("");
+   +".card .thumb{height:auto;aspect-ratio:16/9;background:#08100a}.card .thumb img{object-fit:contain}"
+   +"#panorama{--frame-top:104px;--frame-h:min(66.667vw,44svh);height:300svh}"
+   +"#panorama .strip{top:var(--frame-top);height:var(--frame-h);box-shadow:0 34px 90px rgba(0,0,0,.55)}"
+   +"#panorama .strip img{object-fit:contain}"
+   +".pano-tag{display:block;top:calc(var(--frame-top) + var(--frame-h) + 36px);right:auto;left:20px;text-align:left}"
+   +".pano-ui{left:20px;right:20px;bottom:auto;top:calc(var(--frame-top) + var(--frame-h) + 176px);max-width:none}}";
+  var nav=t.scenes.map(function(s,i){return "<a href='#s"+(i+1)+"'>"+esc(s[0].toUpperCase())+"</a>"}).join("")+"<a href='#panorama'>PANORAMA →</a>";
   var scenesHtml=t.scenes.map(function(s,i){
     var cards="";
     if(i>=1&&i<=3){
@@ -1647,8 +1676,15 @@ function buildStandaloneSite(){
     return "<section class='scene' id='s"+(i+1)+"' style=\"--img:url('"+absUrl(s[2])+"')\"><div class='bg'><img src='"+absUrl(s[2])+"' alt='"+esc(s[0])+"'/></div><div class='shade'></div><div class='content'><p class='kicker'>Shot 0"+(i+1)+" · "+CAMS[i]+" · "+esc(s[1])+"</p>"+head+"<p class='lede'>"+esc(lede)+"</p>"+cards+"</div></section>";
   }).join("");
   var bp=JSON.stringify(lastBlueprint,null,2).replace(/</g,"\\u003c").replace(/&/g,"&amp;");
+  /* the continuous panorama: the same shots stitched sideways, no cuts */
+  var panoHtml="<div id='panorama'><div class='sticky'><div class='strip' id='panoStrip'>"
+   +[0,2,4,3].map(function(si){return "<img src='"+absUrl(t.scenes[si][2])+"' alt='Panorama — "+esc(t.scenes[si][0])+"'/>"}).join("")
+   +"</div><div class='pshade'></div>"
+   +"<div class='pano-tag'><p class='kicker'>No cuts · No dividers</p><h2 style='font-size:clamp(26px,3.6vw,44px)'>One Continuous<br/>Panorama</h2></div>"
+   +"<div class='pano-ui'><p class='lede' style='margin:0'>Keep scrolling and the whole place slides sideways as a single photograph — every scene stitched edge to edge, no cuts, no dividers.</p><div class='bar'><i id='panoBar'></i></div></div>"
+   +"</div></div>";
   return "<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>"+esc(prof.brand)+" — "+esc(t.name)+" · generated site</title><style>"+css+"</style></head><body>"
-   +"<header><b>"+esc(prof.brand)+"</b><nav>"+nav+"</nav></header><main>"+scenesHtml+"</main>"
+   +"<header><b>"+esc(prof.brand)+"</b><nav>"+nav+"</nav></header><main>"+scenesHtml+panoHtml+"</main>"
    +"<section class='scene finale'><div class='content'><p class='kicker'>"+esc(prof.finale.kicker)+"</p><h2>"+prof.finale.title+"</h2><p class='lede'>"+esc(prof.finale.lede)+"</p></div></section>"
    +"<details class='bp'><summary>SITE BLUEPRINT · JSON — generated from: “"+esc(lastPrompt)+"”</summary><pre>"+bp+"</pre></details>"
    +"<footer>GENERATED BY THE CINEMATIC SITE ENGINE · MOOD: "+esc(MOOD_LABELS[lastMood].toUpperCase())+" · ONE LOCATION, ONE GRADE ON EVERY FRAME</footer>"
@@ -1659,7 +1695,10 @@ function buildStandaloneSite(){
    +"var im=document.createElement('img');im.src=src;im.alt='';im.style.width='500%';im.style.marginLeft=(-j*100)+'%';"
    +"sl.appendChild(im);slices.appendChild(sl);strips.push(sl)}"
    +"sec.insertBefore(slices,bg.nextSibling);scenes.push({sec:sec,bg:bg,img:img,slices:slices,strips:strips,cam:CAMS[i%CAMS.length]})});"
-   +"var tops=[],ly=-1;function cache(){tops=scenes.map(function(o){return{t:o.sec.offsetTop,h:o.sec.offsetHeight}})}"
+   +"var tops=[],ly=-1,pano=document.getElementById('panorama'),strip=document.getElementById('panoStrip'),panoBar=document.getElementById('panoBar'),panoGeo=null;"
+   +"function cache(){tops=scenes.map(function(o){return{t:o.sec.offsetTop,h:o.sec.offsetHeight}});"
+   +"if(pano)panoGeo={top:pano.offsetTop,h:pano.offsetHeight,pin:window.innerHeight,stripW:strip?strip.offsetWidth:0}}"
+   +"if(strip)strip.querySelectorAll('img').forEach(function(im){im.addEventListener('load',cache)});window.addEventListener('load',cache);"
    +"function f(){if(window.scrollY!==ly){ly=window.scrollY;var vh=window.innerHeight,portrait=window.matchMedia('(max-aspect-ratio: 4/5)').matches;"
    +"scenes.forEach(function(o,i){if(!tops[i])return;var top=tops[i].t-ly,h=tops[i].h;if(top+h<-260||top>vh+260)return;"
    +"var prog=Math.min(1,Math.max(0,(vh-top)/(vh+h))),c=prog-.5,base=(top+h/2-vh/2)*0.10,tx=0,ty=base,rot=0,scale=1.14;"
@@ -1671,7 +1710,12 @@ function buildStandaloneSite(){
    +"var tRaw=Math.min(1,Math.max(0,(Math.abs(c)-0.15)/0.35)),t=tRaw*tRaw*(3-2*tRaw);"
    +"o.img.style.opacity=(1-0.94*t).toFixed(3);"
    +"o.strips.forEach(function(sl,j){var d=j-2,tj=Math.min(1,Math.max(0,t*1.25-(2-Math.abs(d))*0.09));tj=tj*tj*(3-2*tj);"
-   +"sl.style.transform='translate3d('+(d*tj*26).toFixed(1)+'px,'+(d*tj*66).toFixed(1)+'px,0) rotate('+(d*tj*2.4).toFixed(2)+'deg) scale('+(1+tj*0.02).toFixed(3)+')'})})}"
+   +"sl.style.transform='translate3d('+(d*tj*26).toFixed(1)+'px,'+(d*tj*66).toFixed(1)+'px,0) rotate('+(d*tj*2.4).toFixed(2)+'deg) scale('+(1+tj*0.02).toFixed(3)+')'})});"
+   /* panorama drive: sticky pins the frame, scroll progress slides the strip */
+   +"if(pano&&strip&&panoGeo){var ptop=panoGeo.top-ly,total=panoGeo.h-panoGeo.pin;"
+   +"var pp=total>0?Math.min(1,Math.max(0,-ptop/total)):0,dist=Math.max(0,panoGeo.stripW-window.innerWidth);"
+   +"strip.style.transform='translate3d('+(-pp*dist).toFixed(1)+'px,0,0)';"
+   +"if(panoBar)panoBar.style.width=(pp*100)+'%'}}"
    +"requestAnimationFrame(f)}window.addEventListener('resize',cache);cache();requestAnimationFrame(f);<\/script>"
    +"</body></html>";
 }
@@ -1686,7 +1730,7 @@ $("#openSiteBtn").addEventListener("click",function(){
   var w=null;
   try{w=window.open(url,"_blank")}catch(e){w=null}
   if(w){
-    $("#statusLine").textContent="✓ Generated site opened in a new tab — a complete standalone page built from this blueprint: 5 scenes, "+(CATALOG[appliedProfile.cat].length)+" catalogue items, "+MOOD_LABELS[lastMood]+" grade.";
+    $("#statusLine").textContent="✓ Generated site opened in a new tab — a complete standalone page built from this blueprint: 5 scenes, the continuous panorama, "+(CATALOG[appliedProfile.cat].length)+" catalogue items, "+MOOD_LABELS[lastMood]+" grade.";
   }else{
     var a=document.createElement("a");a.href=url;a.download="generated-site.html";document.body.appendChild(a);a.click();a.remove();
     $("#statusLine").textContent="Pop-up blocked — the generated site downloaded as generated-site.html instead. Open that file to walk it.";
